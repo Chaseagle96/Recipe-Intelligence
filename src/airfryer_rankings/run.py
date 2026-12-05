@@ -41,6 +41,7 @@ from .quality_gate import (
     load_quality_gate_policy,
     write_quality_gate,
 )
+from .recovery import prepare_probe_state, scope_fingerprint
 from .reporting import write_csv_outputs, write_dashboard, write_workbook
 from .schemas import validate_observation_record, validate_ranked_recipe, validate_records, validate_source_health
 
@@ -86,6 +87,9 @@ def _write_json(path: str | Path, payload: dict) -> str:
 
 def _run(args: argparse.Namespace) -> None:
     attempt_report = args.attempt_report
+    recovery_probe = getattr(args, "recovery_probe", False)
+    if recovery_probe and (attempt_report is None or args.mode != "daily" or args.max_urls is not None):
+        raise ValueError("recovery probe requires a report path and uncapped daily mode")
     if attempt_report is not None:
         attempt_report = Path(attempt_report).resolve()
         state_path = Path(args.state).resolve()
@@ -94,19 +98,25 @@ def _run(args: argparse.Namespace) -> None:
             raise ValueError("attempt report must be outside the state and serving paths")
 
     for folder in (
-        "data/observations",
-        "data/anomalies",
-        "data/rankings",
-        "data/coverage",
-        "data/model",
-        "output",
-        "docs",
+        ()
+        if recovery_probe
+        else (
+            "data/observations",
+            "data/anomalies",
+            "data/rankings",
+            "data/coverage",
+            "data/model",
+            "output",
+            "docs",
+        )
     ):
         Path(folder).mkdir(parents=True, exist_ok=True)
 
     run_at = now_iso()
     previous_summary, previous_rankings = load_previous_serving_snapshot("output")
     state = load_state(args.state)
+    if recovery_probe:
+        prepare_probe_state(state)
     sources = load_sources(args.sources)
     model_params, model_payload = load_model_config(args.model_config)
     storage_policy = load_storage_policy(args.storage_config)
@@ -119,7 +129,7 @@ def _run(args: argparse.Namespace) -> None:
 
     discovery_results: list[dict] = []
     should_discover = effective_mode in {"daily", "deep", "smoke"} or not state.get("url_catalog")
-    if should_discover:
+    if should_discover and not recovery_probe:
         discovery_mode = "deep" if effective_mode == "deep" else "daily"
         for cfg in sources:
             try:
@@ -230,6 +240,39 @@ def _run(args: argparse.Namespace) -> None:
         deduplicated_count=int(method.get("deduplicated_count") or 0),
         policy=quality_policy,
     )
+    if recovery_probe:
+        cold_gate = evaluate_publish_gate(
+            {"deduplicated_count": previous_summary.get("deduplicated_count", 0)},
+            [],
+            ranked,
+            pipeline_metrics,
+            mode=effective_mode,
+            model_version=model_version,
+            model_semver=model_semver,
+            deduplicated_count=int(method.get("deduplicated_count") or 0),
+            policy=quality_policy,
+        )
+        _write_json(
+            attempt_report,
+            {
+                "probe_version": 1,
+                "run_at": run_at,
+                "finished_at": now_iso(),
+                "scope_hash": scope_fingerprint(sources, targets),
+                "model_version": model_version,
+                "model_semver": model_semver,
+                "quality_gate_against_production": quality_gate,
+                "cold_quality_gate_passed": not cold_gate["failures"],
+                "cold_quality_gate_failures": cold_gate["failures"],
+                "pages_not_modified": pipeline_metrics["pages_not_modified"],
+                "pipeline_metrics": pipeline_metrics,
+                "crawl_by_source": crawl_coverage,
+                "ranked_count": len(ranked),
+                "ranked_sources": dict(Counter(str(row["source"]) for row in ranked)),
+                "top50": [row["recipe_id"] for row in ranked[:50]],
+            },
+        )
+        return
     if attempt_report is not None:
         # This run's diagnostic is separate from the last publishable snapshot.
         # Only aggregate crawl/discovery outcomes, never response bodies or URLs.
@@ -486,7 +529,13 @@ def main() -> None:
         default=os.getenv("RECIPE_INTELLIGENCE_ATTEMPT_REPORT"),
         help="Write current-run diagnostics outside the publishable snapshot",
     )
+    parser.add_argument(
+        "--recovery-probe", action="store_true", help="Evaluate a disposable cold crawl; never write serving files"
+    )
     args = parser.parse_args()
+    if args.recovery_probe:
+        _run(args)
+        return
     with exclusive_lock(args.state):
         _run(args)
 

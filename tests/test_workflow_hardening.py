@@ -245,19 +245,14 @@ def test_ranking_recovery_check_cannot_publish_and_uploads_only_attempt_diagnost
     assert steps[0]["with"]["persist-credentials"] == "false"
     assert not any("uses" in step and "deploy" in step["uses"] for step in steps)
     assert "publish-authority" not in text
-    assert steps[-2]["env"]["MODE"] == "${{ inputs.mode || 'daily' }}"
+    assert "ranking_rebaseline_trials.py" in steps[-2]["run"]
     assert steps[-1]["if"] == "always()"
-    assert steps[-1]["with"]["path"].endswith("/recipe-intelligence-attempt.json")
+    assert steps[-1]["with"]["path"].endswith("/rebaseline/*.json")
 
 
-def test_recovery_check_tests_air_fryer_and_scoped_slow_cooker_candidate() -> None:
+def test_recovery_trials_run_both_verticals_without_parallel_publisher_load() -> None:
     workflow = _load(WORKFLOW_ROOT / "ranking-recovery-check.yml")
     strategy = workflow["jobs"]["check"]["strategy"]
     assert strategy["fail-fast"] == "false"
-    assert strategy["matrix"]["include"] == [
-        {"vertical": "air-fryer", "scope": "baseline"},
-        {"vertical": "slow-cooker", "scope": "candidate"},
-    ]
-    step = workflow["jobs"]["check"]["steps"][-2]
-    assert "slow_cooker_recovery_candidate.py" in step["run"]
-    assert '--sources "$candidate"' in step["run"]
+    assert strategy["max-parallel"] == "1"
+    assert strategy["matrix"]["vertical"] == ["slow_cooker", "air_fryer"]

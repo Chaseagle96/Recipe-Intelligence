@@ -2,18 +2,12 @@ name: Ranking recovery check (non-publishing)
 
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Ranking recovery check mode (does not publish)
-        type: choice
-        options: [hourly, daily]
-        default: daily
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - '.github/workflows/ranking-recovery-check.yml'
       - 'src/airfryer_rankings/**'
-      - 'scripts/slow_cooker_recovery_candidate.py'
+      - 'scripts/ranking_rebaseline_trials.py'
       - 'config/sources.yaml'
       - 'config/verticals/slow_cooker/**'
 
@@ -32,12 +26,9 @@ jobs:
        startsWith(github.head_ref, 'diagnostics/ranking-recovery/'))
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
-        include:
-          - vertical: air-fryer
-            scope: baseline
-          - vertical: slow-cooker
-            scope: candidate
+        vertical: [slow_cooker, air_fryer]
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -52,26 +43,16 @@ jobs:
           cache: pip
       - name: Install application dependencies
         run: pip install -r requirements.txt
-      - name: Evaluate rankings without publishing
+      - name: Validate a replacement baseline without publishing
         env:
           PYTHONPATH: src
-          MODE: ${{ inputs.mode || 'daily' }}
           VERTICAL: ${{ matrix.vertical }}
-          SCOPE: ${{ matrix.scope }}
-          RECIPE_INTELLIGENCE_ATTEMPT_REPORT: ${{ runner.temp }}/recipe-intelligence-attempt.json
-        run: |
-          sources=()
-          if [[ "$SCOPE" == candidate ]]; then
-            candidate="$RUNNER_TEMP/slow-cooker-candidate.yaml"
-            python scripts/slow_cooker_recovery_candidate.py "$candidate"
-            sources=(--sources "$candidate")
-          fi
-          python -m airfryer_rankings.ops run-vertical --vertical "$VERTICAL" --mode "$MODE" "${sources[@]}"
-      - name: Upload this attempt's diagnostics
+        run: python scripts/ranking_rebaseline_trials.py "$VERTICAL" "$RUNNER_TEMP/rebaseline"
+      - name: Upload comparison and cold crawl diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ${{ matrix.vertical }}-${{ matrix.scope }}-recovery-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/recipe-intelligence-attempt.json
+          name: ${{ matrix.vertical }}-rebaseline-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rebaseline/*.json
           retention-days: 14
           if-no-files-found: warn
