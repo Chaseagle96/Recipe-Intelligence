@@ -8,6 +8,13 @@ import pandas as pd
 
 from .runtime import vertical_output_path
 
+# Preserve the required ranking columns when a crawl produces no ranked rows.
+_EMPTY_RANKING_SCHEMA = (
+    "recipe_id VARCHAR, title VARCHAR, source VARCHAR, url VARCHAR, rating DOUBLE, "
+    "rating_count BIGINT, hierarchical_score DOUBLE, rank BIGINT, "
+    "evidence_confidence DOUBLE, evidence_status VARCHAR"
+)
+
 
 def _frame(rows) -> pd.DataFrame:
     if isinstance(rows, dict):
@@ -27,11 +34,11 @@ def _frame(rows) -> pd.DataFrame:
     return frame
 
 
-def _replace_table(connection, name: str, rows) -> None:
+def _replace_table(connection, name: str, rows, *, empty_schema: str = "empty INTEGER") -> None:
     frame = _frame(rows)
     connection.execute(f'DROP TABLE IF EXISTS "{name}"')
     if frame.empty:
-        connection.execute(f'CREATE TABLE "{name}" (empty INTEGER)')
+        connection.execute(f'CREATE TABLE "{name}" ({empty_schema})')
         return
     relation = f"_{name}_frame"
     connection.register(relation, frame)
@@ -65,7 +72,7 @@ def write_duckdb_cache(
     target.parent.mkdir(parents=True, exist_ok=True)
     connection = duckdb.connect(str(target))
     try:
-        _replace_table(connection, "current_rankings", ranked)
+        _replace_table(connection, "current_rankings", ranked, empty_schema=_EMPTY_RANKING_SCHEMA)
         _replace_table(connection, "observations", observations)
         _replace_table(connection, "ranking_history", ranking_records)
         _replace_table(connection, "source_health", source_health)

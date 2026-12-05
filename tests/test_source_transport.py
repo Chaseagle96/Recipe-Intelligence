@@ -209,3 +209,29 @@ def test_bounded_materialization_preserves_content_at_limit() -> None:
     response = _streaming_response(b"x" * 10)
     source_security._materialize_bounded(response, 10)
     assert response.content == b"x" * 10
+
+
+def test_safe_get_preserves_www_redirect_authority_without_changing_publisher_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    apex = "https://example.com/robots.txt"
+    target = "https://www.example.com/robots.txt"
+    resolved: list[str] = []
+    connected: list[tuple[str, str]] = []
+
+    def resolver(host: str, port, type=0):
+        resolved.append(host)
+        address = "93.184.216.34" if host == "example.com" else "93.184.216.35"
+        return [(2, 1, 6, "", (address, 0))]
+
+    def send_pinned(session, url: str, connect_ip: str, timeout: int, headers: dict[str, str], *, max_bytes: int):
+        connected.append((url, connect_ip))
+        return _response(301, url, location=target) if url == apex else _response(200, url)
+
+    monkeypatch.setattr(source_security, "_send_pinned", send_pinned)
+
+    response = safe_get(requests.Session(), apex, resolver=resolver)
+    assert response.url == target
+    assert resolved == ["example.com", "www.example.com"]
+    assert connected == [(apex, "93.184.216.34"), (target, "93.184.216.35")]
+    assert source_security.candidate_domain_from_url(target) == "example.com"
