@@ -107,3 +107,5 @@ Every swipe action has an explicit button equivalent. Recipe cards expose VoiceO
 ## Validation
 
 `.github/workflows/ios.yml` runs on GitHub's macOS 26 runner with Xcode 26, verifies the selected Xcode version, performs a real simulator build, executes unit plus UI tests, builds an unsigned iPhone app, and packages an unsigned IPA artifact. Python CI independently validates the ranked and full-corpus serving projections and ensures Air Fryer/Slow Cooker ranking pipelines remain healthy.
+
+If source or catalog changes invalidate the leaderboard, Discover, ingredient filtering, and Search can use the last published corpus as an explicitly labeled archive. The client requires the documented invalidation reason and matching generation across authority, manifest, and pages. Archived cards do not carry current ranks, and this does not change publication safeguards or certify a failed refresh.

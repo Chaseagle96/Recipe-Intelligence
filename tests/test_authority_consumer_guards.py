@@ -74,7 +74,17 @@ def test_ios_live_client_revalidates_authority_even_for_cached_manifest() -> Non
     source = Path("ios/RecipeIntelligence/Networking.swift").read_text(encoding="utf-8")
     assert "case nonAuthoritativeFeed(String)" in source
     assert "private static let authorityContractVersion = 2" in source
-    assert "try await assertAuthoritative(vertical: vertical, manifest: cached)" in source
+    assert "try await servingManifest(vertical: vertical, manifest: cached)" in source
     assert "guard authority.authoritative" in source
     assert "guard let rankingGeneratedAt = authority.rankingGeneratedAt" in source
     assert "rankingGeneratedAt == manifest.generatedAt" in source
+
+
+def test_ios_archive_requires_named_invalidation_and_matching_published_corpus() -> None:
+    source = Path("ios/RecipeIntelligence/Networking.swift").read_text(encoding="utf-8")
+    assert 'authority.reason == "source_or_catalog_generation_advanced"' in source
+    assert "authority.lastRankingGeneratedAt == manifest.generatedAt" in source
+    assert "manifest.rankedServingAvailable == false" in source
+    assert "manifest.pages.isEmpty" in source
+    assert "page.generatedAt == manifest.generatedAt" in source
+    assert "$0.asArchivedListing()" in source

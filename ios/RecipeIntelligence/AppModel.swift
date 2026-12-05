@@ -141,7 +141,8 @@ final class AppModel: ObservableObject {
 
             let previousVersion = loadedFeedGeneratedAt[vertical.id]
             lastFeedRefreshAt = .now
-            if previousVersion == manifest.generatedAt {
+            let previousWasArchived = fetchedRecipes.first?.isArchivedListing
+            if previousVersion == manifest.generatedAt, previousWasArchived == manifest.isArchive {
                 if trigger == .manual {
                     feedStatusMessage = "Recipe Intelligence is up to date."
                 } else {
@@ -156,6 +157,10 @@ final class AppModel: ObservableObject {
                 for pageIndex in 0..<pagesToReload {
                     let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: pageIndex)
                     guard generation == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+                    guard page.generatedAt == manifest.generatedAt,
+                          page.recipes.allSatisfy({ $0.isArchivedListing == manifest.isArchive }) else {
+                        throw RecipeIntelligenceClientError.inconsistentSnapshot
+                    }
                     refreshedRecipes.append(contentsOf: page.recipes)
                 }
             }
@@ -172,15 +177,28 @@ final class AppModel: ObservableObject {
             // do not resurrect that card. Otherwise pin the currently visible card
             // while replacing and re-ranking the unseen pool beneath it.
             let pinnedNow: RemoteRecipe?
-            if let pinnedAtStart, deck.first?.recipeID == pinnedAtStart.recipeID {
+            if previousWasArchived == manifest.isArchive,
+               let pinnedAtStart, deck.first?.recipeID == pinnedAtStart.recipeID {
                 pinnedNow = pinnedAtStart
             } else {
                 pinnedNow = nil
             }
             rebuildDeck(preserving: pinnedNow)
             errorMessage = nil
-            feedStatusMessage = "Rankings updated from Recipe Intelligence."
+            feedStatusMessage = manifest.isArchive
+                ? FeedRefreshMessaging.archivedRecipes : "Rankings updated from Recipe Intelligence."
+        } catch RecipeIntelligenceClientError.nonAuthoritativeFeed(let status) {
+            guard generation == selectionGeneration else { return }
+            // The server explicitly revoked this snapshot and did not authorize an archive.
+            fetchedRecipes = []
+            deck = []
+            nextPageIndex = 0
+            reachedEnd = false
+            currentFeedGeneratedAt = nil
+            feedStatusMessage = nil
+            errorMessage = RecipeIntelligenceClientError.nonAuthoritativeFeed(status).localizedDescription
         } catch {
+            guard generation == selectionGeneration else { return }
             if deck.isEmpty { errorMessage = error.localizedDescription }
             feedStatusMessage = FeedRefreshMessaging.message(for: error)
         }
@@ -408,26 +426,37 @@ final class AppModel: ObservableObject {
             if requestGeneration == selectionGeneration { isLoading = false }
         }
         do {
-            let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: nextPageIndex)
-            guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
-            nextPageIndex += 1
-            reachedEnd = page.recipes.isEmpty
-            loadedFeedGeneratedAt[vertical.id] = page.generatedAt
-            currentFeedGeneratedAt = page.generatedAt
-            lastFeedRefreshAt = .now
-            let existing = Set(fetchedRecipes.map(\.recipeID))
-            let fresh = page.recipes.filter { !existing.contains($0.recipeID) }
-            fetchedRecipes.append(contentsOf: fresh)
-            cache(fresh)
-            synchronizeSavedMetadata(fresh)
-            rebuildDeck(preserving: preservingTop)
-            errorMessage = nil
-            if deck.count < 8 && !reachedEnd {
-                await loadNextPage(preservingTop: deck.first, generation: requestGeneration)
-            }
+            repeat {
+                let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: nextPageIndex)
+                guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+                if !fetchedRecipes.isEmpty,
+                   (currentFeedGeneratedAt != page.generatedAt
+                    || page.recipes.contains(where: { $0.isArchivedListing != fetchedRecipes[0].isArchivedListing })) {
+                    throw RecipeIntelligenceClientError.inconsistentSnapshot
+                }
+                nextPageIndex += 1
+                loadedFeedGeneratedAt[vertical.id] = page.generatedAt
+                currentFeedGeneratedAt = page.generatedAt
+                lastFeedRefreshAt = .now
+                let existing = Set(fetchedRecipes.map(\.recipeID))
+                let fresh = page.recipes.filter { !existing.contains($0.recipeID) }
+                fetchedRecipes.append(contentsOf: fresh)
+                cache(fresh)
+                synchronizeSavedMetadata(fresh)
+                rebuildDeck(preserving: preservingTop)
+                errorMessage = nil
+            } while deck.count < 8 && !reachedEnd
         } catch RecipeIntelligenceClientError.pageOutOfRange {
             guard requestGeneration == selectionGeneration else { return }
             reachedEnd = true
+        } catch RecipeIntelligenceClientError.nonAuthoritativeFeed(let status) {
+            guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+            fetchedRecipes = []
+            deck = []
+            nextPageIndex = 0
+            currentFeedGeneratedAt = nil
+            feedStatusMessage = nil
+            errorMessage = RecipeIntelligenceClientError.nonAuthoritativeFeed(status).localizedDescription
         } catch {
             guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
             let cached = cachedRecipes(verticalID: vertical.id)

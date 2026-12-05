@@ -250,12 +250,14 @@ final class CorpusSearchModel: ObservableObject {
             guard requestGeneration == generation else { return }
             corpus = Self.unique(loaded)
             corpusCount = corpus.count
-            if !unavailable.isEmpty {
-                let names = unavailable.joined(separator: ", ")
-                errorMessage = loaded.isEmpty
-                    ? "No verified recipes are available to search right now. Unavailable: \(names)."
-                    : "Search is using currently verified recipes only. Temporarily unavailable: \(names)."
+            var notices: [String] = []
+            if loaded.contains(where: \.isArchivedListing) {
+                notices.append("Search includes previously published recipes with no current rank.")
             }
+            if !unavailable.isEmpty {
+                notices.append("Temporarily unavailable: \(unavailable.joined(separator: ", ")).")
+            }
+            errorMessage = notices.isEmpty ? nil : notices.joined(separator: " ")
             updateResults()
         } catch {
             guard requestGeneration == generation else { return }

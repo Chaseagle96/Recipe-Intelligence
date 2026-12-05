@@ -78,7 +78,7 @@ private struct SavedRecipeRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             VStack(alignment: .leading, spacing: 5) {
                 Text(saved.title).font(.headline).lineLimit(2)
-                Text("#\(saved.rank) \(saved.verticalName) · \(saved.rating, specifier: "%.1f") ★")
+                Text("\(saved.rank > 0 ? "#\(saved.rank) \(saved.verticalName)" : saved.verticalName) · \(saved.rating, specifier: "%.1f") ★")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(saved.status.rawValue)
@@ -115,7 +115,7 @@ struct SavedRecipeDetailView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(saved.title).font(.largeTitle.bold())
-                    Text("#\(saved.rank) \(saved.verticalName) · \(saved.rating, specifier: "%.1f") ★ · \(saved.ratingCount.formatted()) ratings")
+                    Text("\(saved.rank > 0 ? "#\(saved.rank) \(saved.verticalName)" : saved.verticalName) · \(saved.rating, specifier: "%.1f") ★ · \(saved.ratingCount.formatted()) ratings")
                         .foregroundStyle(.secondary)
 
                     Picker("Status", selection: Binding(

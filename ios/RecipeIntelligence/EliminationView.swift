@@ -52,7 +52,7 @@ struct EliminationView: View {
                             Text(current.title)
                                 .font(.title2.bold())
                                 .multilineTextAlignment(.center)
-                            Text("#\(current.rank) · \(current.verticalName)")
+                            Text(current.rankingLabel)
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -118,7 +118,7 @@ struct EliminationView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 Text(recipe.title).font(.headline)
-                Text("#\(recipe.rank) · \(recipe.rating, specifier: "%.1f") ★")
+                Text("\(recipe.rankingLabel) · \(recipe.rating, specifier: "%.1f") ★")
                     .foregroundStyle(.secondary)
             }
             Spacer()

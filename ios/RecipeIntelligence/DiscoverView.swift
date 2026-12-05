@@ -112,6 +112,10 @@ struct DiscoverView: View {
                 .padding(.vertical, 8)
                 .recipeGlassSurface(cornerRadius: 16)
                 .accessibilityIdentifier("discover.refreshStatus")
+        } else if activeRecipes.first?.isArchivedListing == true {
+            Label(FeedRefreshMessaging.archivedRecipes, systemImage: "clock")
+                .font(.footnote.weight(.medium))
+                .accessibilityIdentifier("discover.archiveStatus")
         } else if ingredientFeed.activeIngredient == nil, let message = appModel.feedStatusMessage {
             Text(message)
                 .font(.footnote.weight(.medium))
@@ -310,7 +314,7 @@ private struct RecipeCardView: View {
                     .frame(height: min(370, proxy.size.height * 0.60))
                     .clipped()
                     .overlay(alignment: .topLeading) {
-                        Text("#\(recipe.rank) \(recipe.verticalName)")
+                        Text(recipe.rankingLabel)
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 11)
                             .padding(.vertical, 8)
@@ -365,7 +369,7 @@ private struct RecipeCardView: View {
             .gesture(dragGesture, including: isTop ? .all : .none)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(recipe.title). Recipe Intelligence rank \(recipe.rank) in \(recipe.verticalName). Rating \(String(format: "%.1f", recipe.rating)) from \(recipe.ratingCount) ratings. \(recipe.confidenceLabel).")
+        .accessibilityLabel("\(recipe.title). \(recipe.rankingLabel). Rating \(String(format: "%.1f", recipe.rating)) from \(recipe.ratingCount) ratings. \(recipe.confidenceLabel).")
         .accessibilityHint("Swipe right to save or left to skip. The buttons below provide the same actions.")
         .accessibilityAction(named: "Save") { onDecision(.save) }
         .accessibilityAction(named: "Skip") { onDecision(.skip) }
