@@ -245,6 +245,7 @@ def _run(args: argparse.Namespace) -> None:
                 "requested_mode": requested_mode,
                 "effective_mode": effective_mode,
                 "quality_gate": quality_gate,
+                "effective_source_domains": sorted(source.domain for source in sources),
                 "pipeline_metrics": pipeline_metrics,
                 "crawl_by_source": crawl_coverage,
                 "discovery_by_source": [
@@ -338,7 +339,8 @@ def _run(args: argparse.Namespace) -> None:
         "ranked_recipes": len(ranked),
         "configured_sources": len(sources),
         "catalog_urls": len(state.get("url_catalog", {})),
-        "targets_this_run": len(targets),
+        "targets_this_run": len(targets) - int(pipeline_metrics.get("access_denied_skipped") or 0),
+        "targets_planned": len(targets),
         "global_prior": method.get("global_prior"),
         "volume_prior_m": method.get("volume_prior_m"),
         "candidate_count": method.get("candidate_count"),

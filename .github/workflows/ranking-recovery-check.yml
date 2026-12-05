@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Slow Cooker recovery check mode (does not publish)
+        description: Ranking recovery check mode (does not publish)
         type: choice
         options: [hourly, daily]
         default: daily
@@ -13,6 +13,8 @@ on:
     paths:
       - '.github/workflows/ranking-recovery-check.yml'
       - 'src/airfryer_rankings/**'
+      - 'scripts/slow_cooker_recovery_candidate.py'
+      - 'config/sources.yaml'
       - 'config/verticals/slow_cooker/**'
 
 permissions:
@@ -28,6 +30,14 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.head_ref, 'diagnostics/ranking-recovery/'))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - vertical: air-fryer
+            scope: baseline
+          - vertical: slow-cooker
+            scope: candidate
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -42,17 +52,26 @@ jobs:
           cache: pip
       - name: Install application dependencies
         run: pip install -r requirements.txt
-      - name: Evaluate Slow Cooker rankings without publishing
+      - name: Evaluate rankings without publishing
         env:
           PYTHONPATH: src
           MODE: ${{ inputs.mode || 'daily' }}
+          VERTICAL: ${{ matrix.vertical }}
+          SCOPE: ${{ matrix.scope }}
           RECIPE_INTELLIGENCE_ATTEMPT_REPORT: ${{ runner.temp }}/recipe-intelligence-attempt.json
-        run: python -m airfryer_rankings.ops run-vertical --vertical slow-cooker --mode "$MODE"
+        run: |
+          sources=()
+          if [[ "$SCOPE" == candidate ]]; then
+            candidate="$RUNNER_TEMP/slow-cooker-candidate.yaml"
+            python scripts/slow_cooker_recovery_candidate.py "$candidate"
+            sources=(--sources "$candidate")
+          fi
+          python -m airfryer_rankings.ops run-vertical --vertical "$VERTICAL" --mode "$MODE" "${sources[@]}"
       - name: Upload this attempt's diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: slow-cooker-recovery-attempt-${{ github.run_attempt }}
+          name: ${{ matrix.vertical }}-${{ matrix.scope }}-recovery-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/recipe-intelligence-attempt.json
           retention-days: 14
           if-no-files-found: warn

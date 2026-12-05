@@ -427,3 +427,33 @@ def test_qa_detects_structural_event_and_source_freshness():
     assert health[0]["healthy_at_last_check"] is True
     assert health[0]["checked_this_run"] is False
     assert summary["sources_checked_within_24h"] == 1
+
+
+@pytest.mark.parametrize("status", [402, 403])
+def test_access_denials_stop_requests_but_remain_in_coverage(monkeypatch, status):
+    import requests
+
+    monkeypatch.setattr(crawler, "robots_and_sitemaps", lambda *_: (FakeParser(), [], "", "ok"))
+    attempted = []
+
+    def refused(_session, url, _cfg, _timeout, headers=None):
+        attempted.append(url)
+        response = requests.Response()
+        response.status_code = status
+        raise requests.HTTPError(response=response)
+
+    monkeypatch.setattr(crawler, "get_for_source", refused)
+    targets = [{"url": f"https://example.com/recipe-{n}", "source": "example.com"} for n in range(8)]
+    at = "2026-12-05T08:00:00+00:00"
+    state = {}
+    rows, coverage, events = crawler.crawl_targets(targets, [SourceConfig("example.com", delay=0)], state, at)
+    assert len(attempted) == 3
+    assert len(state["url_catalog"]) == 3
+    assert coverage[0]["targets"] == 8
+    assert coverage[0]["access_denied_skipped"] == 5
+    assert coverage[0]["status"] == "degraded"
+    assert not rows
+    metrics, _, _ = build_pipeline_metrics(state, coverage, rows, [], [], [], events, targets, at)
+    assert metrics["crawl_success_rate"] == 0.0
+    assert metrics["crawl_targets"] == 8
+    assert metrics["access_denied_skipped"] == 5

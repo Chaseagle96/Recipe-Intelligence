@@ -248,3 +248,16 @@ def test_ranking_recovery_check_cannot_publish_and_uploads_only_attempt_diagnost
     assert steps[-2]["env"]["MODE"] == "${{ inputs.mode || 'daily' }}"
     assert steps[-1]["if"] == "always()"
     assert steps[-1]["with"]["path"].endswith("/recipe-intelligence-attempt.json")
+
+
+def test_recovery_check_tests_air_fryer_and_scoped_slow_cooker_candidate() -> None:
+    workflow = _load(WORKFLOW_ROOT / "ranking-recovery-check.yml")
+    strategy = workflow["jobs"]["check"]["strategy"]
+    assert strategy["fail-fast"] == "false"
+    assert strategy["matrix"]["include"] == [
+        {"vertical": "air-fryer", "scope": "baseline"},
+        {"vertical": "slow-cooker", "scope": "candidate"},
+    ]
+    step = workflow["jobs"]["check"]["steps"][-2]
+    assert "slow_cooker_recovery_candidate.py" in step["run"]
+    assert '--sources "$candidate"' in step["run"]
