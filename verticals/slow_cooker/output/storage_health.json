@@ -1,0 +1,36 @@
+{
+  "archive_recommended": false,
+  "automatic_upload_enabled": false,
+  "by_root": [
+    {
+      "bytes": 560282,
+      "files": 6,
+      "records": 514,
+      "root": "data/observations"
+    },
+    {
+      "bytes": 576772,
+      "files": 6,
+      "records": 1036,
+      "root": "data/rankings"
+    },
+    {
+      "bytes": 26983,
+      "files": 6,
+      "records": 228,
+      "root": "data/coverage"
+    },
+    {
+      "bytes": 6605,
+      "files": 3,
+      "records": 23,
+      "root": "data/anomalies"
+    }
+  ],
+  "bytes_threshold": 536870912,
+  "ndjson_bytes": 1170642,
+  "ndjson_files": 21,
+  "ndjson_records": 1801,
+  "object_storage_configured": false,
+  "record_threshold": 750000
+}

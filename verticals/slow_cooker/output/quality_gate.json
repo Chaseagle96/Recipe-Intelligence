@@ -1,26 +1,28 @@
 {
   "failures": [],
   "metrics": {
-    "anomalies": 7,
-    "crawl_success_rate": 0.89,
-    "crawl_targets": 100,
+    "anomalies": 20,
+    "crawl_success_rate": 0.9854227405247813,
+    "crawl_targets": 1372,
     "current_deduplicated_count": 0,
     "current_model_semver": "5.2.0",
     "current_model_version": 5,
-    "current_ranked_recipes": 374,
-    "dom_structure_changes": 7,
-    "extract_success_rate": 0.89,
+    "current_ranked_recipes": 963,
+    "dom_structure_breaks": 0,
+    "dom_structure_changes": 0,
+    "dom_structure_variances": 0,
+    "extract_success_rate": 0.8210059171597633,
     "model_identity_changed": false,
     "previous_deduplicated_count": 0,
     "previous_model_semver": "5.2.0",
     "previous_model_version": 5,
-    "previous_ranked_recipes": 317,
-    "ranked_recipe_retention": 1.1798107255520505,
-    "ranking_eligible_rate": 1.0,
+    "previous_ranked_recipes": 963,
+    "ranked_recipe_retention": 1.0,
+    "ranking_eligible_rate": 0.9756838905775076,
     "sources_stale_24h": 0,
-    "top50_overlap_previous": 0.98
+    "top50_overlap_previous": 1.0
   },
-  "mode": "hourly",
+  "mode": "daily",
   "model_semver": "5.2.0",
   "model_version": 5,
   "passed": true,
@@ -47,8 +49,75 @@
     "top50_overlap_fail_below": 0.35,
     "top50_overlap_warn_below": 0.5
   },
+  "rebaseline": {
+    "artifact_sha256": "94cc4f917fdc69aa5780db653b0597e8bfa7f07355130f781e1134f027972e86",
+    "failures": [],
+    "id": "slow-cooker-publishers-2026-12-05",
+    "passed": true,
+    "previous_snapshot_commit": "bf4fa359eba64b84ed9ea01914f5417449f86cb1",
+    "reciprocal_retention": 1.0,
+    "reference": "https://github.com/Chaseagle96/Recipe-Intelligence/actions/runs/47520753305/artifacts/15933584777",
+    "scope_sha256": "f91eab4758baceb274f84ddc286d3ee3fcac415cd3f1803c625e4cc89af33072",
+    "top50_overlap": 1.0
+  },
+  "superseded_baseline_gate": {
+    "failures": [
+      "Top-50 overlap collapsed to 28.0% without a model-version change"
+    ],
+    "metrics": {
+      "anomalies": 20,
+      "crawl_success_rate": 0.9854227405247813,
+      "crawl_targets": 1372,
+      "current_deduplicated_count": 0,
+      "current_model_semver": "5.2.0",
+      "current_model_version": 5,
+      "current_ranked_recipes": 963,
+      "dom_structure_breaks": 0,
+      "dom_structure_changes": 0,
+      "dom_structure_variances": 0,
+      "extract_success_rate": 0.8210059171597633,
+      "model_identity_changed": false,
+      "previous_deduplicated_count": 0,
+      "previous_model_semver": "5.2.0",
+      "previous_model_version": 5,
+      "previous_ranked_recipes": 374,
+      "ranked_recipe_retention": 2.5748663101604277,
+      "ranking_eligible_rate": 0.9756838905775076,
+      "sources_stale_24h": 0,
+      "top50_overlap_previous": 0.28
+    },
+    "mode": "daily",
+    "model_semver": "5.2.0",
+    "model_version": 5,
+    "passed": false,
+    "policy": {
+      "anomaly_warn_fraction": 0.03,
+      "anomaly_warn_min": 20,
+      "corpus_retention_fail_below": 0.8,
+      "crawl_success_fail_below": 0.7,
+      "crawl_success_warn_below": 0.9,
+      "dedupe_spike_minimum": 20,
+      "dedupe_spike_multiplier": 10,
+      "dedupe_spike_offset": 5,
+      "dom_structure_change_fail_fraction": 0.5,
+      "dom_structure_change_fail_min": 25,
+      "dom_structure_change_warn_fraction": 0.1,
+      "dom_structure_change_warn_min": 5,
+      "evidence_conflict_fail_above": 0.2,
+      "evidence_conflict_warn_above": 0.1,
+      "extract_success_fail_below": 0.7,
+      "extract_success_warn_below": 0.9,
+      "http_429_warn_above": 3,
+      "ranking_eligible_warn_below": 0.9,
+      "stale_sources_24h_warn_above": 0,
+      "top50_overlap_fail_below": 0.35,
+      "top50_overlap_warn_below": 0.5
+    },
+    "warnings": [
+      "extraction success rate is degraded at 82.1%"
+    ]
+  },
   "warnings": [
-    "crawl success rate is degraded at 89.0%",
-    "extraction success rate is degraded at 89.0%"
+    "extraction success rate is degraded at 82.1%"
   ]
 }
