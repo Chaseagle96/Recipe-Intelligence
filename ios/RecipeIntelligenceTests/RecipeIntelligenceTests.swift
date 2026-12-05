@@ -52,6 +52,61 @@ final class RecipeIntelligenceTests: XCTestCase {
         XCTAssertEqual(recipe.statusReasons ?? [], ["no_rating_evidence", "low_evidence"])
     }
 
+    func testCorpusSearchKeepsVerifiedMethodWhenAnotherIsUnavailable() async {
+        let client = PartialCorpusTestClient()
+        let model = CorpusSearchModel(client: client)
+        model.query = "air fryer"
+
+        await model.loadIfNeeded()
+
+        XCTAssertFalse(model.results.isEmpty)
+        XCTAssertTrue(model.results.allSatisfy { $0.verticalID == "air_fryer" })
+        XCTAssertEqual(model.corpusCount, SampleData.recipes.filter { $0.verticalID == "air_fryer" }.count)
+        XCTAssertTrue(model.errorMessage?.contains("Slow Cooker") == true)
+
+        model.query = "slow cooker"
+        XCTAssertTrue(model.results.isEmpty)
+    }
+
+    func testCorpusSearchDiscardsPreviouslyVerifiedResultsWhenMethodLosesAuthority() async {
+        let client = PartialCorpusTestClient()
+        let model = CorpusSearchModel(client: client)
+        model.query = "air fryer"
+        await model.loadIfNeeded()
+        XCTAssertFalse(model.results.isEmpty)
+
+        await client.rejectAirFryer()
+        await model.reload()
+
+        XCTAssertEqual(model.corpusCount, 0)
+        XCTAssertTrue(model.results.isEmpty)
+    }
+
+    func testCorpusSearchAndIngredientRejectMismatchedPageGeneration() async {
+        let client = PartialCorpusTestClient()
+        await client.changeAirFryerPageGeneration()
+        let search = CorpusSearchModel(client: client)
+        search.query = "chicken"
+        await search.loadIfNeeded()
+        XCTAssertEqual(search.corpusCount, 0)
+        XCTAssertTrue(search.results.isEmpty)
+
+        let ingredient = IngredientFeedModel(client: client)
+        await ingredient.load(vertical: RecipeVertical.fallbacks[0], ingredient: "chicken")
+        XCTAssertTrue(ingredient.recipes.isEmpty)
+        XCTAssertNotNil(ingredient.errorMessage)
+    }
+
+    func testIngredientFeedRespectsLocalSwipeExclusions() async {
+        let model = IngredientFeedModel(client: PreviewRecipeIntelligenceClient())
+        let airFryer = RecipeVertical.fallbacks[0]
+        await model.load(vertical: airFryer, ingredient: "chicken")
+        XCTAssertEqual(model.recipes.map(\.recipeID), ["af-chicken"])
+
+        await model.load(vertical: airFryer, ingredient: "chicken", excludedIDs: ["af-chicken"])
+        XCTAssertTrue(model.recipes.isEmpty)
+    }
+
     func testRecommendationFiltersSavedSkippedAndNotNow() {
         let recipes = SampleData.recipes.filter { $0.verticalID == "air_fryer" }
         let service = MVPRecommendationService()
@@ -262,6 +317,44 @@ private actor RefreshingTestClient: RecipeIntelligenceClient {
             verticalName: vertical.name,
             page: 1,
             recipes: recipes
+        )
+    }
+}
+
+private actor PartialCorpusTestClient: RecipeIntelligenceClient {
+    private let preview = PreviewRecipeIntelligenceClient()
+    private var airFryerAvailable = true
+    private var mismatchedPage = false
+
+    func rejectAirFryer() {
+        airFryerAvailable = false
+    }
+
+    func changeAirFryerPageGeneration() {
+        mismatchedPage = true
+    }
+
+    func fetchVerticals(forceRefresh: Bool) async throws -> [RecipeVertical] {
+        RecipeVertical.fallbacks
+    }
+
+    func fetchFeedManifest(vertical: RecipeVertical, forceRefresh: Bool) async throws -> FeedManifest {
+        guard vertical.id == "air_fryer", airFryerAvailable else {
+            throw RecipeIntelligenceClientError.nonAuthoritativeFeed("refresh_required")
+        }
+        return try await preview.fetchFeedManifest(vertical: vertical, forceRefresh: forceRefresh)
+    }
+
+    func fetchRecipePage(vertical: RecipeVertical, pageIndex: Int) async throws -> RecipePageEnvelope {
+        let page = try await preview.fetchRecipePage(vertical: vertical, pageIndex: pageIndex)
+        guard mismatchedPage else { return page }
+        return RecipePageEnvelope(
+            schemaVersion: page.schemaVersion,
+            generatedAt: "mismatched",
+            verticalID: page.verticalID,
+            verticalName: page.verticalName,
+            page: page.page,
+            recipes: page.recipes
         )
     }
 }
