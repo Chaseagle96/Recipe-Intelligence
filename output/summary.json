@@ -338,11 +338,11 @@
   "authority": {
     "authoritative": false,
     "authority_contract_version": 2,
-    "catalog_sync_generated_at": "2026-12-05T16:19:19.146623+00:00",
-    "invalidated_at": "2026-12-05T16:49:40.026029+00:00",
+    "catalog_sync_generated_at": null,
+    "invalidated_at": "2026-12-05T19:06:47.102526+00:00",
     "last_ranking_generated_at": "2026-08-20T21:42:45.736996+00:00",
     "reason": "source_or_catalog_generation_advanced",
-    "source_expansion_generated_at": "2026-12-05T16:16:50.024030+00:00",
+    "source_expansion_generated_at": "2026-12-05T18:50:20.030110+00:00",
     "status": "refresh_required",
     "vertical": "air_fryer"
   },
