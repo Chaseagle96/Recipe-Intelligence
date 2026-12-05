@@ -1,9 +1,65 @@
+import Foundation
 import SwiftData
 import XCTest
 @testable import RecipeIntelligence
 
 @MainActor
 final class RecipeIntelligenceTests: XCTestCase {
+    func testRankingsOutageServesAnUnrankedSwipeDeck() async throws {
+        let (client, vertical) = archiveFixture("archive")
+        let manifest = try await client.fetchFeedManifest(vertical: vertical, forceRefresh: true)
+        XCTAssertTrue(manifest.isArchive)
+        XCTAssertEqual(manifest.effectiveRankedRecipeCount, 0)
+        let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: 0)
+        XCTAssertEqual(page.recipes.count, 1, "Excluded corpus entries must not appear.")
+        let recipe = try XCTUnwrap(page.recipes.first)
+        XCTAssertEqual(recipe.recipeID, "af-chicken")
+        XCTAssertEqual(recipe.rank, 0)
+        XCTAssertEqual(recipe.rankConfidence, 0)
+        XCTAssertTrue(recipe.isArchivedListing)
+        XCTAssertFalse(recipe.isGloballyRanked)
+        XCTAssertNotNil(recipe.sourceURL)
+
+        let container = try makeContainer()
+        let model = AppModel(modelContext: container.mainContext, client: client)
+        await model.selectVertical(vertical)
+        XCTAssertEqual(model.deck.map(\.recipeID), ["af-chicken"])
+        XCTAssertTrue(model.deck.first?.isArchivedListing == true)
+    }
+
+    func testArchiveDoesNotServeUnknownRevocationOrWrongGeneration() async throws {
+        for fixture in ["revoked", "wrong-manifest-generation"] {
+            let (client, vertical) = archiveFixture(fixture)
+            do {
+                _ = try await client.fetchFeedManifest(vertical: vertical, forceRefresh: true)
+                XCTFail("Unexpected serving manifest for \(fixture)")
+            } catch RecipeIntelligenceClientError.nonAuthoritativeFeed {
+                // Explicitly rejected by the authority guard.
+            }
+        }
+    }
+
+    func testArchiveCannotMixPageGenerationsAndCertifiedFeedKeepsRanks() async throws {
+        let (archived, oldVertical) = archiveFixture("wrong-page-generation")
+        do {
+            _ = try await archived.fetchRecipePage(vertical: oldVertical, pageIndex: 0)
+            XCTFail("Mixed generations must not be shown")
+        } catch RecipeIntelligenceClientError.inconsistentSnapshot {}
+
+        let (certified, newVertical) = archiveFixture("certified")
+        let page = try await certified.fetchRecipePage(vertical: newVertical, pageIndex: 0)
+        XCTAssertTrue(page.recipes.first?.isGloballyRanked == true)
+        XCTAssertEqual(page.recipes.first?.rank, 1)
+    }
+
+    private func archiveFixture(_ fixture: String) -> (LiveRecipeIntelligenceClient, RecipeVertical) {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [ArchiveFeedURLProtocol.self]
+        let vertical = RecipeVertical(id: "air_fryer", name: "Air Fryer", icon: "wind", available: true,
+                                      manifestURL: URL(string: "https://\(fixture).example/manifest.json")!)
+        return (LiveRecipeIntelligenceClient(session: URLSession(configuration: config)), vertical)
+    }
+
     func testVerticalCatalogDecodesBackendContract() throws {
         let json = """
         {"schema_version":1,"verticals":[{"id":"air_fryer","name":"Air Fryer","icon":"wind","available":true,"manifest_url":"https://example.com/manifest.json"}]}
@@ -50,6 +106,61 @@ final class RecipeIntelligenceTests: XCTestCase {
         XCTAssertEqual(recipe.serveability, "explore")
         XCTAssertEqual(recipe.rankingLabel, "Exploratory · Air Fryer")
         XCTAssertEqual(recipe.statusReasons ?? [], ["no_rating_evidence", "low_evidence"])
+    }
+
+    func testCorpusSearchKeepsVerifiedMethodWhenAnotherIsUnavailable() async {
+        let client = PartialCorpusTestClient()
+        let model = CorpusSearchModel(client: client)
+        model.query = "air fryer"
+
+        await model.loadIfNeeded()
+
+        XCTAssertFalse(model.results.isEmpty)
+        XCTAssertTrue(model.results.allSatisfy { $0.verticalID == "air_fryer" })
+        XCTAssertEqual(model.corpusCount, SampleData.recipes.filter { $0.verticalID == "air_fryer" }.count)
+        XCTAssertTrue(model.errorMessage?.contains("Slow Cooker") == true)
+
+        model.query = "slow cooker"
+        XCTAssertTrue(model.results.isEmpty)
+    }
+
+    func testCorpusSearchDiscardsPreviouslyVerifiedResultsWhenMethodLosesAuthority() async {
+        let client = PartialCorpusTestClient()
+        let model = CorpusSearchModel(client: client)
+        model.query = "air fryer"
+        await model.loadIfNeeded()
+        XCTAssertFalse(model.results.isEmpty)
+
+        await client.rejectAirFryer()
+        await model.reload()
+
+        XCTAssertEqual(model.corpusCount, 0)
+        XCTAssertTrue(model.results.isEmpty)
+    }
+
+    func testCorpusSearchAndIngredientRejectMismatchedPageGeneration() async {
+        let client = PartialCorpusTestClient()
+        await client.changeAirFryerPageGeneration()
+        let search = CorpusSearchModel(client: client)
+        search.query = "chicken"
+        await search.loadIfNeeded()
+        XCTAssertEqual(search.corpusCount, 0)
+        XCTAssertTrue(search.results.isEmpty)
+
+        let ingredient = IngredientFeedModel(client: client)
+        await ingredient.load(vertical: RecipeVertical.fallbacks[0], ingredient: "chicken")
+        XCTAssertTrue(ingredient.recipes.isEmpty)
+        XCTAssertNotNil(ingredient.errorMessage)
+    }
+
+    func testIngredientFeedRespectsLocalSwipeExclusions() async {
+        let model = IngredientFeedModel(client: PreviewRecipeIntelligenceClient())
+        let airFryer = RecipeVertical.fallbacks[0]
+        await model.load(vertical: airFryer, ingredient: "chicken")
+        XCTAssertEqual(model.recipes.map(\.recipeID), ["af-chicken"])
+
+        await model.load(vertical: airFryer, ingredient: "chicken", excludedIDs: ["af-chicken"])
+        XCTAssertTrue(model.recipes.isEmpty)
     }
 
     func testRecommendationFiltersSavedSkippedAndNotNow() {
@@ -264,4 +375,101 @@ private actor RefreshingTestClient: RecipeIntelligenceClient {
             recipes: recipes
         )
     }
+}
+
+private actor PartialCorpusTestClient: RecipeIntelligenceClient {
+    private let preview = PreviewRecipeIntelligenceClient()
+    private var airFryerAvailable = true
+    private var mismatchedPage = false
+
+    func rejectAirFryer() {
+        airFryerAvailable = false
+    }
+
+    func changeAirFryerPageGeneration() {
+        mismatchedPage = true
+    }
+
+    func fetchVerticals(forceRefresh: Bool) async throws -> [RecipeVertical] {
+        RecipeVertical.fallbacks
+    }
+
+    func fetchFeedManifest(vertical: RecipeVertical, forceRefresh: Bool) async throws -> FeedManifest {
+        guard vertical.id == "air_fryer", airFryerAvailable else {
+            throw RecipeIntelligenceClientError.nonAuthoritativeFeed("refresh_required")
+        }
+        return try await preview.fetchFeedManifest(vertical: vertical, forceRefresh: forceRefresh)
+    }
+
+    func fetchRecipePage(vertical: RecipeVertical, pageIndex: Int) async throws -> RecipePageEnvelope {
+        let page = try await preview.fetchRecipePage(vertical: vertical, pageIndex: pageIndex)
+        guard mismatchedPage else { return page }
+        return RecipePageEnvelope(
+            schemaVersion: page.schemaVersion,
+            generatedAt: "mismatched",
+            verticalID: page.verticalID,
+            verticalName: page.verticalName,
+            page: page.page,
+            recipes: page.recipes
+        )
+    }
+}
+
+
+private final class ArchiveFeedURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host?.hasSuffix(".example") == true
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url else { return }
+        let scenario = url.host?.split(separator: ".").first.map(String.init)
+        let certified = scenario == "certified"
+        let generation = "2026-08-20T21:42:45+00:00"
+        do {
+            let data: Data
+            switch url.path {
+            case "/authority.json":
+                data = try JSONSerialization.data(withJSONObject: [
+                    "authoritative": certified, "authority_contract_version": 2,
+                    "status": certified ? "authoritative" : "refresh_required",
+                    "reason": scenario == "revoked" ? "source_withdrawn" : "source_or_catalog_generation_advanced",
+                    "vertical": "air_fryer", "ranking_generated_at": generation,
+                    "last_ranking_generated_at": scenario == "wrong-manifest-generation" ? "old" : generation
+                ])
+            case "/manifest.json":
+                let page = FeedPageReference(index: 1, path: "corpus/0001.json", count: 2)
+                data = try JSONEncoder().encode(FeedManifest(
+                    schemaVersion: 1, generatedAt: generation,
+                    vertical: FeedVerticalDescriptor(id: "air_fryer", name: "Air Fryer", sourceCount: 1),
+                    recipeCount: certified ? 2 : 0, pageSize: 100, pages: certified ? [page] : [],
+                    rankedRecipeCount: certified ? 2 : 0, corpusPages: [page],
+                    rankedServingAvailable: certified
+                ))
+            case "/corpus/0001.json":
+                var items = Array(SampleData.recipes.prefix(2))
+                items[0].exploreEligible = true
+                items[0].serveability = "discover"
+                items[1].exploreEligible = false
+                items[1].serveability = "withdrawn"
+                data = try JSONEncoder().encode(RecipePageEnvelope(
+                    schemaVersion: 1,
+                    generatedAt: scenario == "wrong-page-generation" ? "old" : generation,
+                    verticalID: "air_fryer", verticalName: "Air Fryer", page: 1, recipes: items
+                ))
+            default:
+                throw URLError(.fileDoesNotExist)
+            }
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() {}
 }

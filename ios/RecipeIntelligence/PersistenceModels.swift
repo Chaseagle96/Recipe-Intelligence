@@ -116,6 +116,8 @@ final class SavedRecipeRecord {
         savedAt = .now
     }
 
+    var rankingLabel: String { rank > 0 ? "#\(rank) \(verticalName)" : verticalName }
+
     var status: SavedRecipeStatus {
         get { SavedRecipeStatus(rawValue: statusRaw) ?? .wantToTry }
         set { statusRaw = newValue.rawValue }

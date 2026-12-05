@@ -136,13 +136,10 @@ extension View {
         }
     }
 
-    @ViewBuilder
     func recipeToolbarBehavior() -> some View {
-        if #available(iOS 27.0, *) {
-            toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-        } else {
-            self
-        }
+        // Xcode 26 does not expose iOS 27's toolbar minimization API, even behind a runtime availability check.
+        // Keep the system navigation toolbar until the build SDK supports that API.
+        self
     }
 
     func recipeScreenBackground() -> some View {

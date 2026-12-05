@@ -33,7 +33,7 @@ The app follows Apple's platform-first Liquid Glass model rather than drawing a 
 - Custom glass is concentrated on high-value interaction surfaces: vertical filters, recipe ranking/metadata panels, decision controls, detail actions, elimination controls and selected cards.
 - Adjacent custom glass controls use `GlassEffectContainer` so rendering and transitions behave as one visual group.
 - `.glass` and `.glassProminent` button styles are used on iOS 26+ with ordinary bordered-button fallbacks for iOS 17-25.
-- The tab bar minimizes as the user scrolls on supported systems; iOS 27 also minimizes the navigation toolbar on scroll where appropriate.
+- The tab bar minimizes as the user scrolls on supported systems. The navigation toolbar keeps the system layout for compatibility with the Xcode 26 CI build.
 - The deployment target remains iOS 17.0 so the visual modernization does not unnecessarily drop older devices.
 
 ## Mobile backend contract
@@ -53,7 +53,7 @@ Full-corpus records also carry serving metadata:
 - `status_reasons`: machine-readable reasons such as `stale`, `no_rating_evidence`, `low_evidence`, `evidence_conflict`, `missing_title`, `missing_source_url`, or `duplicate_alias`;
 - duplicate representative/group metadata where available.
 
-The iOS client exposes `fetchRecipePage` for the ranked Discover feed and `fetchCorpusPage` for the broader knowledge base. Default Discover intentionally continues using the ranked feed. Future personalized search, household convergence, saved-recipe recovery, and deep exploration can retrieve the wider corpus without weakening Recipe Intelligence's global ranking gate.
+The iOS client exposes `fetchRecipePage` for the ranked Discover feed and `fetchCorpusPage` for the broader knowledge base. Discover defaults to the ranked feed. The **Method** dropdown selects the cooking method, and the optional **Ingredient** filter looks for matches in that method's eligible corpus. The center **Search** tab searches eligible titles, ingredients, categories, publishers, authors, and methods. Search indexes only complete, authority-verified generations and reports any unavailable methods without discarding recipes from methods that did verify. The Taste profile remains accessible from Discover's toolbar.
 
 The corpus is built from recipes Recipe Intelligence has actually normalized into state. A URL that has merely been discovered, but has never produced a usable normalized recipe record, is counted as catalog coverage rather than being invented as a serveable recipe. `catalog_url_count` in the manifest preserves that distinction.
 
@@ -98,7 +98,7 @@ Every swipe action has an explicit button equivalent. Recipe cards expose VoiceO
 - No public/social reviews or copied publisher comments.
 - Publisher instruction prose is not republished; cooking directions open the canonical source page.
 - Recommendation logic is a transparent quality/evidence/diversity baseline, not a trained Spotify-level model yet.
-- Default Discover intentionally uses only the current ranked feed; full-corpus retrieval is an available data capability for the next personalization/search surfaces, not a license to show stale or suppressed records indiscriminately.
+- Default Discover intentionally uses only the current ranked feed; Ingredient and Search expose eligible full-corpus records without including stale or suppressed entries.
 - Shopping normalization is intentionally conservative and does not convert incompatible units.
 - Meal planning is one-week local planning without Calendar integration.
 - Household convergence is architected but not learned yet.
@@ -107,3 +107,5 @@ Every swipe action has an explicit button equivalent. Recipe cards expose VoiceO
 ## Validation
 
 `.github/workflows/ios.yml` runs on GitHub's macOS 26 runner with Xcode 26, verifies the selected Xcode version, performs a real simulator build, executes unit plus UI tests, builds an unsigned iPhone app, and packages an unsigned IPA artifact. Python CI independently validates the ranked and full-corpus serving projections and ensures Air Fryer/Slow Cooker ranking pipelines remain healthy.
+
+If source or catalog changes invalidate the leaderboard, Discover, ingredient filtering, and Search can use the last published corpus as an explicitly labeled archive. The client requires the documented invalidation reason and matching generation across authority, manifest, and pages. Archived cards do not carry current ranks, and this does not change publication safeguards or certify a failed refresh.

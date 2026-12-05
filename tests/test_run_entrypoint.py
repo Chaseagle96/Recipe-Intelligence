@@ -106,6 +106,7 @@ def _run_contract(monkeypatch, tmp_path: Path, *, mode: str, publishable: bool):
         max_urls=None,
         hourly_limit=10,
         stale_days=14,
+        attempt_report=None,
     )
     return args, writes, saved
 
@@ -136,3 +137,73 @@ def test_failed_quality_gate_writes_no_artifacts_or_state(monkeypatch, tmp_path:
     assert writes == []
     assert saved == []
     assert not (tmp_path / "output/summary.json").exists()
+
+
+def test_failed_attempt_report_is_current_and_does_not_replace_published_artifacts(monkeypatch, tmp_path: Path) -> None:
+    args, writes, saved = _run_contract(monkeypatch, tmp_path, mode="hourly", publishable=False)
+    args.attempt_report = tmp_path / "diagnostics" / "attempt.json"
+    previous = tmp_path / "output" / "quality_gate.json"
+    previous.parent.mkdir()
+    previous.write_text('{"passed": true}', encoding="utf-8")
+    failure = {"source": "example.test", "type": "fetch_error", "status": 403, "url": "https://example.test/recipe"}
+    monkeypatch.setattr(run_module, "crawl_targets", lambda *_: ([], [], [failure, failure]))
+    monkeypatch.setattr(
+        run_module,
+        "assert_publishable",
+        lambda *_: (_ for _ in ()).throw(RuntimeError("quality gate failed")),
+    )
+
+    with pytest.raises(RuntimeError, match="quality gate failed"):
+        run_module._run(args)
+
+    report = json.loads(args.attempt_report.read_text(encoding="utf-8"))
+    assert report["run_at"] == "2026-08-24T10:00:00Z"
+    assert report["quality_gate"] == {"publishable": False}
+    assert report["crawl_failures"] == [{"source": "example.test", "type": "fetch_error", "detail": "403", "count": 2}]
+    assert json.loads(previous.read_text(encoding="utf-8")) == {"passed": True}
+    assert writes == saved == []
+
+
+@pytest.mark.parametrize("attempt_path", ["output/quality_gate.json", "docs/api/authority.json", "state.json"])
+def test_attempt_report_rejects_serving_and_state_paths(monkeypatch, tmp_path: Path, attempt_path: str) -> None:
+    args, writes, saved = _run_contract(monkeypatch, tmp_path, mode="hourly", publishable=False)
+    args.attempt_report = tmp_path / attempt_path
+
+    with pytest.raises(ValueError, match="outside the state and serving paths"):
+        run_module._run(args)
+
+    assert not args.attempt_report.exists()
+    assert writes == saved == []
+
+
+def test_recovery_probe_produces_report_without_touching_serving_files(monkeypatch, tmp_path: Path) -> None:
+    args, writes, saved = _run_contract(monkeypatch, tmp_path, mode="daily", publishable=False)
+    args.recovery_probe = True
+    args.attempt_report = tmp_path / "diagnostics" / "probe.json"
+    state_file = tmp_path / "state.json"
+    state_file.write_text("original state", encoding="utf-8")
+    calls: list[dict] = []
+
+    def gate(previous, *_args, **_kwargs):
+        calls.append(previous)
+        return {"passed": False, "failures": ["insufficient fresh evidence"]}
+
+    def forbidden(*_args, **_kwargs):
+        pytest.fail("recovery probe must not discover, publish, or assert the production gate")
+
+    monkeypatch.setattr(run_module, "load_previous_serving_snapshot", lambda *_: ({"ranked_recipes": 1000}, []))
+    monkeypatch.setattr(run_module, "evaluate_publish_gate", gate)
+    monkeypatch.setattr(run_module, "build_pipeline_metrics", lambda *_: ({"pages_not_modified": 0}, [], []))
+    monkeypatch.setattr(run_module, "discover_source_urls", forbidden)
+    monkeypatch.setattr(run_module, "assert_publishable", forbidden)
+    run_module._run(args)
+
+    report = json.loads(args.attempt_report.read_text(encoding="utf-8"))
+    assert report["probe_version"] == 1
+    assert not report["cold_quality_gate_passed"]
+    assert calls == [{"ranked_recipes": 1000}, {"deduplicated_count": 0}]
+    assert writes == saved == []
+    assert not (tmp_path / "output").exists()
+    assert not (tmp_path / "data").exists()
+    assert not (tmp_path / "docs").exists()
+    assert state_file.read_text(encoding="utf-8") == "original state"

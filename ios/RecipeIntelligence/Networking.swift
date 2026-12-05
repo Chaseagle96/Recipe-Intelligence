@@ -23,11 +23,15 @@ private struct FeedAuthorityEnvelope: Decodable {
     let status: String
     let authorityContractVersion: Int
     let rankingGeneratedAt: String?
+    let lastRankingGeneratedAt: String?
+    let reason: String?
+    let vertical: String?
 
     enum CodingKeys: String, CodingKey {
-        case authoritative, status
+        case authoritative, status, reason, vertical
         case authorityContractVersion = "authority_contract_version"
         case rankingGeneratedAt = "ranking_generated_at"
+        case lastRankingGeneratedAt = "last_ranking_generated_at"
     }
 }
 
@@ -78,8 +82,7 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
 
     func fetchFeedManifest(vertical: RecipeVertical, forceRefresh: Bool) async throws -> FeedManifest {
         if !forceRefresh, let cached = manifestCache[vertical.id] {
-            try await assertAuthoritative(vertical: vertical, manifest: cached)
-            return cached
+            return try await servingManifest(vertical: vertical, manifest: cached)
         }
 
         let requestURL = forceRefresh
@@ -92,9 +95,9 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
         guard manifest.vertical.id == vertical.id else {
             throw RecipeIntelligenceClientError.badResponse
         }
-        try await assertAuthoritative(vertical: vertical, manifest: manifest)
+        let serving = try await servingManifest(vertical: vertical, manifest: manifest)
         manifestCache[vertical.id] = manifest
-        return manifest
+        return serving
     }
 
     func fetchRecipePage(vertical: RecipeVertical, pageIndex: Int) async throws -> RecipePageEnvelope {
@@ -117,7 +120,7 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
         )
     }
 
-    private func assertAuthoritative(vertical: RecipeVertical, manifest: FeedManifest) async throws {
+    private func servingManifest(vertical: RecipeVertical, manifest: FeedManifest) async throws -> FeedManifest {
         guard let authorityURL = URL(string: "authority.json", relativeTo: vertical.manifestURL)?.absoluteURL else {
             throw RecipeIntelligenceClientError.badResponse
         }
@@ -127,12 +130,27 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
             throw RecipeIntelligenceClientError.nonAuthoritativeFeed("unsupported_authority_contract")
         }
         guard authority.authoritative else {
-            throw RecipeIntelligenceClientError.nonAuthoritativeFeed(authority.status)
+            // Only a catalog/source change may expose the prior published corpus.
+            // An unknown revocation or a newer, uncertified candidate stays hidden.
+            guard authority.status == "refresh_required",
+                  authority.reason == "source_or_catalog_generation_advanced",
+                  authority.vertical == vertical.id,
+                  authority.lastRankingGeneratedAt == manifest.generatedAt,
+                  manifest.rankedServingAvailable == false,
+                  manifest.pages.isEmpty,
+                  let pages = manifest.corpusPages, !pages.isEmpty else {
+                throw RecipeIntelligenceClientError.nonAuthoritativeFeed(authority.status)
+            }
+            var archived = manifest
+            archived.pages = pages
+            archived.isArchive = true
+            return archived
         }
         guard let rankingGeneratedAt = authority.rankingGeneratedAt,
               rankingGeneratedAt == manifest.generatedAt else {
             throw RecipeIntelligenceClientError.inconsistentSnapshot
         }
+        return manifest
     }
 
     private func fetchPage(
@@ -157,7 +175,7 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
         guard page.schemaVersion == 1 else {
             throw RecipeIntelligenceClientError.unsupportedSchema(page.schemaVersion)
         }
-        guard page.verticalID == vertical.id else {
+        guard page.verticalID == vertical.id, page.page == pageReference.index else {
             throw RecipeIntelligenceClientError.badResponse
         }
         guard page.generatedAt == manifest.generatedAt else {
@@ -165,7 +183,16 @@ actor LiveRecipeIntelligenceClient: RecipeIntelligenceClient {
             // Never mix two generations into one client snapshot.
             throw RecipeIntelligenceClientError.inconsistentSnapshot
         }
-        return page
+        guard manifest.isArchive else { return page }
+        let recipes = page.recipes.filter {
+            $0.verticalID == vertical.id && $0.exploreEligible == true
+                && ($0.serveability == "discover" || $0.serveability == "explore")
+        }.map { $0.asArchivedListing() }
+        return RecipePageEnvelope(
+            schemaVersion: page.schemaVersion, generatedAt: page.generatedAt,
+            verticalID: page.verticalID, verticalName: page.verticalName,
+            page: page.page, recipes: recipes
+        )
     }
 
     private func request<T: Decodable>(_ url: URL, forceRefresh: Bool) async throws -> T {

@@ -46,3 +46,26 @@ def test_duckdb_cache_exposes_queryable_research_tables(tmp_path):
         assert connection.execute("SELECT COUNT(*) FROM top10").fetchone()[0] == 1
     finally:
         connection.close()
+
+
+def test_empty_duckdb_rankings_keep_queryable_rank_views(tmp_path):
+    path = tmp_path / "analytics.duckdb"
+    for ranked in ([], [{"rank": 1, "recipe_id": "a", "title": "Slow Cooker Stew"}], []):
+        write_duckdb_cache(
+            path,
+            ranked=ranked,
+            observations=[],
+            ranking_records=[],
+            source_health=[],
+            source_reliability=[],
+            anomalies=[],
+            calibration={},
+            robustness={},
+            dedupe_summary={},
+            dedupe_results=[],
+        )
+        expected = [(1, "a", "Slow Cooker Stew")] if ranked else []
+        with duckdb.connect(str(path), read_only=True) as connection:
+            assert connection.execute("SELECT rank, recipe_id, title FROM current_rankings").fetchall() == expected
+            assert connection.execute("SELECT rank, recipe_id, title FROM top10").fetchall() == expected
+            assert connection.execute("SELECT rank, recipe_id, title FROM top50").fetchall() == expected

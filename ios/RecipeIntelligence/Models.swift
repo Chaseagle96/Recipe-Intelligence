@@ -94,7 +94,7 @@ struct FeedManifest: Codable {
     let vertical: FeedVerticalDescriptor
     let recipeCount: Int
     let pageSize: Int
-    let pages: [FeedPageReference]
+    var pages: [FeedPageReference]
 
     // Added additively to schema v1. Older feeds omit these fields, so the app
     // falls back to the ranked feed until that vertical publishes its corpus.
@@ -103,6 +103,8 @@ struct FeedManifest: Codable {
     var corpusPages: [FeedPageReference]? = nil
     var corpusStatusCounts: [String: Int]? = nil
     var catalogURLCount: Int? = nil
+    var rankedServingAvailable: Bool? = nil
+    var isArchive = false
 
     var effectiveRankedRecipeCount: Int { rankedRecipeCount ?? recipeCount }
     var effectiveCorpusRecipeCount: Int { corpusRecipeCount ?? recipeCount }
@@ -120,6 +122,7 @@ struct FeedManifest: Codable {
         case corpusPages = "corpus_pages"
         case corpusStatusCounts = "corpus_status_counts"
         case catalogURLCount = "catalog_url_count"
+        case rankedServingAvailable = "ranked_serving_available"
     }
 }
 
@@ -172,17 +175,17 @@ struct RemoteRecipe: Codable, Identifiable, Hashable {
     let ingredients: [String]
     let hasInstructions: Bool
     let instructionCount: Int
-    let rank: Int
+    var rank: Int
     let rating: Double
     let ratingCount: Int
-    let hierarchicalScore: Double
+    var hierarchicalScore: Double
     let evidenceConfidence: Double
     let evidenceGrade: String
     let evidenceStatus: String
-    let rankConfidence: Double
-    let rankRangeLow: Int?
-    let rankRangeHigh: Int?
-    let rankProvenance: String
+    var rankConfidence: Double
+    var rankRangeLow: Int?
+    var rankRangeHigh: Int?
+    var rankProvenance: String
 
     // Full-corpus metadata. These remain optional so existing schema-v1 ranked
     // pages continue to decode while verticals roll out the richer publication.
@@ -211,8 +214,24 @@ struct RemoteRecipe: Codable, Identifiable, Hashable {
         }
     }
 
+    var isArchivedListing: Bool { rankProvenance == "archived_corpus" }
+
     var rankingLabel: String {
-        isGloballyRanked ? "#\(rank) \(verticalName)" : "Exploratory · \(verticalName)"
+        if isArchivedListing { return "Archived · \(verticalName)" }
+        return isGloballyRanked ? "#\(rank) \(verticalName)" : "Exploratory · \(verticalName)"
+    }
+
+    func asArchivedListing() -> Self {
+        var copy = self
+        copy.rank = 0
+        copy.hierarchicalScore = 0
+        copy.rankConfidence = 0
+        copy.rankRangeLow = nil
+        copy.rankRangeHigh = nil
+        copy.rankProvenance = "archived_corpus"
+        copy.isRanked = false
+        copy.discoverEligible = false
+        return copy
     }
 
     enum CodingKeys: String, CodingKey {

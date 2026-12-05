@@ -13,7 +13,7 @@ struct RemoteRecipeDetailView: View {
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
                     .overlay(alignment: .bottomLeading) {
-                        Text("#\(recipe.rank) · \(recipe.verticalName)")
+                        Text(recipe.rankingLabel)
                             .font(.subheadline.weight(.bold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)

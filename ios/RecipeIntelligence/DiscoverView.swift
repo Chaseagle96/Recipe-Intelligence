@@ -1,8 +1,19 @@
 import SwiftUI
 
 struct DiscoverView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var appModel: AppModel
     @State private var detailRecipe: RemoteRecipe?
+    @StateObject private var ingredientFeed = IngredientFeedModel()
+    @State private var showIngredientPicker = false
+
+    private var activeRecipes: [RemoteRecipe] {
+        ingredientFeed.activeIngredient == nil ? appModel.deck : ingredientFeed.recipes
+    }
+
+    private var isCurrentFeedLoading: Bool {
+        ingredientFeed.activeIngredient == nil ? appModel.isLoading : ingredientFeed.isLoading
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -11,15 +22,19 @@ struct DiscoverView: View {
                     verticalSelector
                     refreshStatus
 
-                    if appModel.isLoading && appModel.deck.isEmpty {
+                    if isCurrentFeedLoading && activeRecipes.isEmpty {
                         Spacer(minLength: 120)
                         ProgressView("Finding great recipes…")
                             .controlSize(.large)
                         Spacer(minLength: 120)
-                    } else if let recipe = appModel.deck.first {
+                    } else if let recipe = activeRecipes.first {
                         deck(recipe)
                             .frame(height: max(520, proxy.size.height - 92))
-                            .task(id: recipe.recipeID) { await appModel.prefetchIfNeeded(recipe) }
+                            .task(id: recipe.recipeID) {
+                                if ingredientFeed.activeIngredient == nil {
+                                    await appModel.prefetchIfNeeded(recipe)
+                                }
+                            }
                     } else {
                         emptyState
                             .frame(minHeight: max(460, proxy.size.height - 110))
@@ -31,7 +46,7 @@ struct DiscoverView: View {
                 .padding(.bottom, 12)
             }
             .refreshable {
-                await appModel.refreshCurrentFeed(trigger: .manual)
+                await refreshCurrentFeed()
             }
         }
         .recipeScreenBackground()
@@ -40,36 +55,68 @@ struct DiscoverView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if appModel.canUndo {
-                    Button("Undo", systemImage: "arrow.uturn.backward") { appModel.undoLastDecision() }
+                    Button("Undo", systemImage: "arrow.uturn.backward", action: undoDecision)
                         .accessibilityIdentifier("discover.undo")
                 }
+                NavigationLink {
+                    ProfileView()
+                } label: {
+                    Label("Taste profile", systemImage: "person.2")
+                }
+                .accessibilityIdentifier("discover.tasteProfile")
                 Button {
-                    Task { await appModel.refreshCurrentFeed(trigger: .manual) }
+                    Task { await refreshCurrentFeed() }
                 } label: {
                     Label("Refresh rankings", systemImage: "arrow.clockwise")
                 }
-                .disabled(appModel.isRefreshingFeed || appModel.isLoading)
+                .disabled(appModel.isRefreshingFeed || isCurrentFeedLoading)
                 .accessibilityIdentifier("discover.refresh")
-                .accessibilityValue(appModel.isRefreshingFeed ? "Refreshing" : "")
+                .accessibilityValue(appModel.isRefreshingFeed || ingredientFeed.isLoading ? "Refreshing" : "")
             }
         }
         .sheet(item: $detailRecipe) { recipe in
             NavigationStack { RemoteRecipeDetailView(recipe: recipe) }
         }
-        .animation(.snappy, value: appModel.deck.first?.recipeID)
+        .sheet(isPresented: $showIngredientPicker) {
+            IngredientPickerSheet(
+                selectedIngredient: ingredientFeed.activeIngredient,
+                onApply: { ingredient in
+                    guard let vertical = appModel.selectedVertical else { return }
+                    Task { await applyIngredient(ingredient, to: vertical) }
+                },
+                onClear: { ingredientFeed.clear() }
+            )
+        }
+        .onChange(of: appModel.activeProfileID) { _, _ in
+            ingredientFeed.clear()
+        }
+        .task(id: scenePhase) {
+            if scenePhase == .active, ingredientFeed.activeIngredient != nil {
+                await refreshCurrentFeed()
+            }
+        }
+        .animation(.snappy, value: activeRecipes.first?.recipeID)
         .recipeToolbarBehavior()
     }
 
     @ViewBuilder
     private var refreshStatus: some View {
-        if appModel.isRefreshingFeed {
+        if ingredientFeed.activeIngredient != nil && ingredientFeed.isLoading {
+            Label("Checking matching recipes…", systemImage: "arrow.triangle.2.circlepath")
+                .font(.footnote.weight(.semibold))
+                .accessibilityIdentifier("discover.refreshStatus")
+        } else if ingredientFeed.activeIngredient == nil, appModel.isRefreshingFeed {
             Label("Checking for new rankings…", systemImage: "arrow.triangle.2.circlepath")
                 .font(.footnote.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .recipeGlassSurface(cornerRadius: 16)
                 .accessibilityIdentifier("discover.refreshStatus")
-        } else if let message = appModel.feedStatusMessage {
+        } else if activeRecipes.first?.isArchivedListing == true {
+            Label(FeedRefreshMessaging.archivedRecipes, systemImage: "clock")
+                .font(.footnote.weight(.medium))
+                .accessibilityIdentifier("discover.archiveStatus")
+        } else if ingredientFeed.activeIngredient == nil, let message = appModel.feedStatusMessage {
             Text(message)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
@@ -81,32 +128,83 @@ struct DiscoverView: View {
     }
 
     private var verticalSelector: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            RecipeGlassGroup(spacing: 8) {
-                HStack(spacing: 8) {
+        RecipeGlassGroup(spacing: 8) {
+            HStack(spacing: 8) {
+                Menu {
                     ForEach(appModel.verticals) { vertical in
-                        let selected = appModel.selectedVertical?.id == vertical.id
                         Button {
-                            Task { await appModel.selectVertical(vertical) }
+                            Task { await selectMethod(vertical) }
                         } label: {
-                            Label(vertical.name, systemImage: vertical.icon)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .recipeGlassSurface(
-                                    cornerRadius: 18,
-                                    tint: selected ? RecipeDesign.accent.opacity(0.28) : nil,
-                                    interactive: true
-                                )
+                            Label(vertical.name, systemImage: appModel.selectedVertical?.id == vertical.id
+                                ? "checkmark" : vertical.icon)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Explore \(vertical.name) recipes")
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                        .accessibilityIdentifier("vertical.\(vertical.id)")
+                        .accessibilityIdentifier("method.\(vertical.id)")
                     }
+                } label: {
+                    filterLabel("Method", value: appModel.selectedVertical?.name ?? "Choose", icon: "slider.horizontal.3")
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Method, \(appModel.selectedVertical?.name ?? "Choose method")")
+                .accessibilityIdentifier("discover.method")
+
+                Button {
+                    showIngredientPicker = true
+                } label: {
+                    filterLabel("Ingredient", value: ingredientFeed.activeIngredient ?? "Any", icon: "carrot.fill")
+                }
+                .buttonStyle(.plain)
+                .disabled(appModel.selectedVertical == nil)
+                .accessibilityLabel("Ingredient, \(ingredientFeed.activeIngredient ?? "Any")")
+                .accessibilityIdentifier("discover.ingredient")
             }
-            .padding(.vertical, 4)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func filterLabel(_ title: String, value: String, icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(value).font(.subheadline.weight(.semibold)).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.down").font(.caption2)
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .recipeGlassSurface(cornerRadius: 18, interactive: true)
+    }
+
+    private func selectMethod(_ vertical: RecipeVertical) async {
+        let ingredient = ingredientFeed.activeIngredient
+        ingredientFeed.clear()
+        await appModel.selectVertical(vertical)
+        guard let ingredient, appModel.selectedVertical?.id == vertical.id else { return }
+        await applyIngredient(ingredient, to: vertical)
+    }
+
+    private func applyIngredient(_ ingredient: String, to vertical: RecipeVertical) async {
+        guard appModel.selectedVertical?.id == vertical.id else { return }
+        await ingredientFeed.load(vertical: vertical, ingredient: ingredient, excludedIDs: appModel.handledRecipeIDs)
+    }
+
+    private func refreshCurrentFeed() async {
+        if let ingredient = ingredientFeed.activeIngredient, let vertical = appModel.selectedVertical {
+            await applyIngredient(ingredient, to: vertical)
+        } else {
+            await appModel.refreshCurrentFeed(trigger: .manual)
+        }
+    }
+
+    private func decide(_ decision: RecipeDecision, recipe: RemoteRecipe) {
+        appModel.handleDecision(decision, recipe: recipe, fromIngredientFeed: ingredientFeed.activeIngredient != nil)
+        ingredientFeed.remove(recipe)
+    }
+
+    private func undoDecision() {
+        if let restored = appModel.undoLastDecision(), restored.verticalID == appModel.selectedVertical?.id {
+            ingredientFeed.restore(restored)
         }
     }
 
@@ -114,11 +212,11 @@ struct DiscoverView: View {
     private func deck(_ topRecipe: RemoteRecipe) -> some View {
         VStack(spacing: 14) {
             ZStack {
-                ForEach(Array(appModel.deck.prefix(3).enumerated()).reversed(), id: \.element.recipeID) { index, recipe in
+                ForEach(Array(activeRecipes.prefix(3).enumerated()).reversed(), id: \.element.recipeID) { index, recipe in
                     RecipeCardView(
                         recipe: recipe,
                         isTop: index == 0,
-                        onDecision: { decision in appModel.handleDecision(decision, recipe: recipe) },
+                        onDecision: { decision in decide(decision, recipe: recipe) },
                         onDetails: {
                             appModel.recordOpened(recipe)
                             detailRecipe = recipe
@@ -134,13 +232,13 @@ struct DiscoverView: View {
             RecipeGlassGroup(spacing: 12) {
                 HStack(spacing: 12) {
                     actionButton("Skip", systemImage: "xmark", identifier: "discover.skip") {
-                        appModel.handleDecision(.skip, recipe: topRecipe)
+                        decide(.skip, recipe: topRecipe)
                     }
                     actionButton("Not Now", systemImage: "clock", identifier: "discover.notNow") {
-                        appModel.handleDecision(.notNow, recipe: topRecipe)
+                        decide(.notNow, recipe: topRecipe)
                     }
                     actionButton("Save", systemImage: "heart.fill", identifier: "discover.save", prominent: true) {
-                        appModel.handleDecision(.save, recipe: topRecipe)
+                        decide(.save, recipe: topRecipe)
                     }
                     actionButton("Details", systemImage: "info.circle", identifier: "discover.details") {
                         appModel.recordOpened(topRecipe)
@@ -177,11 +275,24 @@ struct DiscoverView: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("You’re caught up", systemImage: "checkmark.circle")
+            Label(ingredientFeed.activeIngredient == nil ? "You’re caught up" : "No matching recipes",
+                  systemImage: ingredientFeed.activeIngredient == nil ? "checkmark.circle" : "magnifyingglass")
         } description: {
-            Text(appModel.errorMessage ?? "Try another vertical, or come back after Recipe Intelligence finds more recipes.")
+            if ingredientFeed.activeIngredient != nil {
+                Text(ingredientFeed.errorMessage ?? "Try another ingredient or clear the filter.")
+            } else {
+                Text(appModel.errorMessage ?? "Try another method, or come back after Recipe Intelligence finds more recipes.")
+            }
         } actions: {
-            Button("Try Again") { Task { await appModel.retry() } }
+            Button("Try Again") {
+                Task {
+                    if ingredientFeed.activeIngredient == nil {
+                        await appModel.retry()
+                    } else {
+                        await refreshCurrentFeed()
+                    }
+                }
+            }
                 .recipeGlassButton(prominent: true)
         }
         .frame(maxHeight: .infinity)
@@ -203,7 +314,7 @@ private struct RecipeCardView: View {
                     .frame(height: min(370, proxy.size.height * 0.60))
                     .clipped()
                     .overlay(alignment: .topLeading) {
-                        Text("#\(recipe.rank) \(recipe.verticalName)")
+                        Text(recipe.rankingLabel)
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 11)
                             .padding(.vertical, 8)
@@ -258,7 +369,7 @@ private struct RecipeCardView: View {
             .gesture(dragGesture, including: isTop ? .all : .none)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(recipe.title). Recipe Intelligence rank \(recipe.rank) in \(recipe.verticalName). Rating \(String(format: "%.1f", recipe.rating)) from \(recipe.ratingCount) ratings. \(recipe.confidenceLabel).")
+        .accessibilityLabel("\(recipe.title). \(recipe.rankingLabel). Rating \(String(format: "%.1f", recipe.rating)) from \(recipe.ratingCount) ratings. \(recipe.confidenceLabel).")
         .accessibilityHint("Swipe right to save or left to skip. The buttons below provide the same actions.")
         .accessibilityAction(named: "Save") { onDecision(.save) }
         .accessibilityAction(named: "Skip") { onDecision(.skip) }

@@ -36,6 +36,8 @@ final class AppModel: ObservableObject {
         let recipe: RemoteRecipe
         let eventIDs: [UUID]
         let createdSavedKey: String?
+        let profileID: UUID
+        let fromIngredientFeed: Bool
     }
 
     init(
@@ -139,7 +141,8 @@ final class AppModel: ObservableObject {
 
             let previousVersion = loadedFeedGeneratedAt[vertical.id]
             lastFeedRefreshAt = .now
-            if previousVersion == manifest.generatedAt {
+            let previousWasArchived = fetchedRecipes.first?.isArchivedListing
+            if previousVersion == manifest.generatedAt, previousWasArchived == manifest.isArchive {
                 if trigger == .manual {
                     feedStatusMessage = "Recipe Intelligence is up to date."
                 } else {
@@ -154,6 +157,10 @@ final class AppModel: ObservableObject {
                 for pageIndex in 0..<pagesToReload {
                     let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: pageIndex)
                     guard generation == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+                    guard page.generatedAt == manifest.generatedAt,
+                          page.recipes.allSatisfy({ $0.isArchivedListing == manifest.isArchive }) else {
+                        throw RecipeIntelligenceClientError.inconsistentSnapshot
+                    }
                     refreshedRecipes.append(contentsOf: page.recipes)
                 }
             }
@@ -170,15 +177,28 @@ final class AppModel: ObservableObject {
             // do not resurrect that card. Otherwise pin the currently visible card
             // while replacing and re-ranking the unseen pool beneath it.
             let pinnedNow: RemoteRecipe?
-            if let pinnedAtStart, deck.first?.recipeID == pinnedAtStart.recipeID {
+            if previousWasArchived == manifest.isArchive,
+               let pinnedAtStart, deck.first?.recipeID == pinnedAtStart.recipeID {
                 pinnedNow = pinnedAtStart
             } else {
                 pinnedNow = nil
             }
             rebuildDeck(preserving: pinnedNow)
             errorMessage = nil
-            feedStatusMessage = "Rankings updated from Recipe Intelligence."
+            feedStatusMessage = manifest.isArchive
+                ? FeedRefreshMessaging.archivedRecipes : "Rankings updated from Recipe Intelligence."
+        } catch RecipeIntelligenceClientError.nonAuthoritativeFeed(let status) {
+            guard generation == selectionGeneration else { return }
+            // The server explicitly revoked this snapshot and did not authorize an archive.
+            fetchedRecipes = []
+            deck = []
+            nextPageIndex = 0
+            reachedEnd = false
+            currentFeedGeneratedAt = nil
+            feedStatusMessage = nil
+            errorMessage = RecipeIntelligenceClientError.nonAuthoritativeFeed(status).localizedDescription
         } catch {
+            guard generation == selectionGeneration else { return }
             if deck.isEmpty { errorMessage = error.localizedDescription }
             feedStatusMessage = FeedRefreshMessaging.message(for: error)
         }
@@ -192,7 +212,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func handleDecision(_ decision: RecipeDecision, recipe: RemoteRecipe) {
+    func handleDecision(_ decision: RecipeDecision, recipe: RemoteRecipe, fromIngredientFeed: Bool = false) {
         guard let profileID = activeProfileID else { return }
         var eventIDs: [UUID] = []
         let swipeType: BehaviorEventType = switch decision {
@@ -211,13 +231,17 @@ final class AppModel: ObservableObject {
         }
 
         deck.removeAll { $0.recipeID == recipe.recipeID }
-        lastUndo = UndoState(recipe: recipe, eventIDs: eventIDs, createdSavedKey: createdSavedKey)
+        lastUndo = UndoState(
+            recipe: recipe, eventIDs: eventIDs, createdSavedKey: createdSavedKey,
+            profileID: profileID, fromIngredientFeed: fromIngredientFeed
+        )
         canUndo = true
         recordImpressionForTopCard()
     }
 
-    func undoLastDecision() {
-        guard let lastUndo, let profileID = activeProfileID else { return }
+    @discardableResult
+    func undoLastDecision() -> RemoteRecipe? {
+        guard let lastUndo, let profileID = activeProfileID, lastUndo.profileID == profileID else { return nil }
         let events = fetchAll(BehaviorEventRecord.self)
         for event in events where lastUndo.eventIDs.contains(event.id) { event.isUndone = true }
         if let key = lastUndo.createdSavedKey,
@@ -225,10 +249,19 @@ final class AppModel: ObservableObject {
             modelContext.delete(saved)
         }
         _ = recordEvent(.undoSwipe, recipeID: lastUndo.recipe.recipeID, verticalID: lastUndo.recipe.verticalID, profileID: profileID)
-        deck.insert(lastUndo.recipe, at: 0)
+        if selectedVertical?.id == lastUndo.recipe.verticalID {
+            if lastUndo.fromIngredientFeed {
+                // Recompute from the verified ranked candidates, never inject an
+                // exploratory recipe from the ingredient feed into the main deck.
+                rebuildDeck()
+            } else {
+                deck.insert(lastUndo.recipe, at: 0)
+            }
+        }
         self.lastUndo = nil
         canUndo = false
         try? modelContext.save()
+        return lastUndo.recipe
     }
 
     func saveFromDetail(_ recipe: RemoteRecipe) {
@@ -378,6 +411,8 @@ final class AppModel: ObservableObject {
 
     func setActiveProfile(_ profile: UserProfileRecord) {
         activeProfileID = profile.id
+        lastUndo = nil
+        canUndo = false
         UserDefaults.standard.set(profile.id.uuidString, forKey: "activeProfileID")
         rebuildDeck()
     }
@@ -391,26 +426,37 @@ final class AppModel: ObservableObject {
             if requestGeneration == selectionGeneration { isLoading = false }
         }
         do {
-            let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: nextPageIndex)
-            guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
-            nextPageIndex += 1
-            reachedEnd = page.recipes.isEmpty
-            loadedFeedGeneratedAt[vertical.id] = page.generatedAt
-            currentFeedGeneratedAt = page.generatedAt
-            lastFeedRefreshAt = .now
-            let existing = Set(fetchedRecipes.map(\.recipeID))
-            let fresh = page.recipes.filter { !existing.contains($0.recipeID) }
-            fetchedRecipes.append(contentsOf: fresh)
-            cache(fresh)
-            synchronizeSavedMetadata(fresh)
-            rebuildDeck(preserving: preservingTop)
-            errorMessage = nil
-            if deck.count < 8 && !reachedEnd {
-                await loadNextPage(preservingTop: deck.first, generation: requestGeneration)
-            }
+            repeat {
+                let page = try await client.fetchRecipePage(vertical: vertical, pageIndex: nextPageIndex)
+                guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+                if !fetchedRecipes.isEmpty,
+                   (currentFeedGeneratedAt != page.generatedAt
+                    || page.recipes.contains(where: { $0.isArchivedListing != fetchedRecipes[0].isArchivedListing })) {
+                    throw RecipeIntelligenceClientError.inconsistentSnapshot
+                }
+                nextPageIndex += 1
+                loadedFeedGeneratedAt[vertical.id] = page.generatedAt
+                currentFeedGeneratedAt = page.generatedAt
+                lastFeedRefreshAt = .now
+                let existing = Set(fetchedRecipes.map(\.recipeID))
+                let fresh = page.recipes.filter { !existing.contains($0.recipeID) }
+                fetchedRecipes.append(contentsOf: fresh)
+                cache(fresh)
+                synchronizeSavedMetadata(fresh)
+                rebuildDeck(preserving: preservingTop)
+                errorMessage = nil
+            } while deck.count < 8 && !reachedEnd
         } catch RecipeIntelligenceClientError.pageOutOfRange {
             guard requestGeneration == selectionGeneration else { return }
             reachedEnd = true
+        } catch RecipeIntelligenceClientError.nonAuthoritativeFeed(let status) {
+            guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
+            fetchedRecipes = []
+            deck = []
+            nextPageIndex = 0
+            currentFeedGeneratedAt = nil
+            feedStatusMessage = nil
+            errorMessage = RecipeIntelligenceClientError.nonAuthoritativeFeed(status).localizedDescription
         } catch {
             guard requestGeneration == selectionGeneration, selectedVertical?.id == vertical.id else { return }
             let cached = cachedRecipes(verticalID: vertical.id)
@@ -425,25 +471,33 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func rebuildDeck(preserving pinnedRecipe: RemoteRecipe? = nil) {
-        guard let profileID = activeProfileID else {
-            deck = fetchedRecipes
-            return
-        }
+    var handledRecipeIDs: Set<String> {
+        guard let profileID = activeProfileID else { return [] }
+        let signals = decisionSignals(profileID: profileID)
+        return signals.savedRecipeIDs.union(signals.skippedRecipeIDs).union(signals.notNowRecipeIDs)
+    }
+
+    private func decisionSignals(profileID: UUID) -> RecommendationSignals {
         let saved = Set(fetchAll(SavedRecipeRecord.self).filter { $0.profileID == profileID && $0.status != .archived }.map(\.recipeID))
         let events = fetchAll(BehaviorEventRecord.self).filter { $0.profileID == profileID && !$0.isUndone }
         let skipped = Set(events.filter { $0.eventType == .swipeSkip }.map(\.recipeID))
         let notNowCutoff = Date.now.addingTimeInterval(-24 * 3600)
         let notNow = Set(events.filter { $0.eventType == .swipeNotNow && $0.timestamp >= notNowCutoff }.map(\.recipeID))
-        var recommendations = recommendationService.recommendations(
-            from: fetchedRecipes,
-            signals: RecommendationSignals(savedRecipeIDs: saved, skippedRecipeIDs: skipped, notNowRecipeIDs: notNow)
-        )
+        return RecommendationSignals(savedRecipeIDs: saved, skippedRecipeIDs: skipped, notNowRecipeIDs: notNow)
+    }
+
+    private func rebuildDeck(preserving pinnedRecipe: RemoteRecipe? = nil) {
+        guard let profileID = activeProfileID else {
+            deck = fetchedRecipes
+            return
+        }
+        let signals = decisionSignals(profileID: profileID)
+        var recommendations = recommendationService.recommendations(from: fetchedRecipes, signals: signals)
 
         if let pinnedRecipe,
-           !saved.contains(pinnedRecipe.recipeID),
-           !skipped.contains(pinnedRecipe.recipeID),
-           !notNow.contains(pinnedRecipe.recipeID) {
+           !signals.savedRecipeIDs.contains(pinnedRecipe.recipeID),
+           !signals.skippedRecipeIDs.contains(pinnedRecipe.recipeID),
+           !signals.notNowRecipeIDs.contains(pinnedRecipe.recipeID) {
             if let freshIndex = recommendations.firstIndex(where: { $0.recipeID == pinnedRecipe.recipeID }) {
                 let refreshedPinned = recommendations.remove(at: freshIndex)
                 recommendations.insert(refreshedPinned, at: 0)
