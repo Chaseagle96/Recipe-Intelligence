@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T19:38:24.221365+00:00",
+  "generated_at": "2026-12-05T20:46:58.525396+00:00",
   "vertical_id": "slow_cooker",
   "vertical_name": "Slow Cooker",
   "page": 4,
@@ -1606,7 +1606,7 @@
       "rank_range_low": 272,
       "rank_range_high": 408,
       "rank_provenance": "Raw 4.667; source/category adjustment +0.150; posterior 4.720; uncertainty -0.250 (theoretical_max_variance); evidence -0.030; final 4.440.",
-      "last_seen_at": "2026-12-05T19:38:24.221365+00:00",
+      "last_seen_at": "2026-12-05T20:46:58.525396+00:00",
       "duplicate_group_id": "",
       "duplicate_confidence": 0.0,
       "is_ranked": true,
