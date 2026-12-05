@@ -1,0 +1,1 @@
+{"domain": "kelvinskitchen.com", "event": "SOURCE_ACTIVE", "metrics": {}, "new_state": "ACTIVE", "previous_state": "PROMOTED", "reason": "first healthy production crawl after promotion", "source_gate_version": 2, "thresholds": {}, "timestamp": "2026-12-05T18:50:20.030110+00:00", "vertical": "slow_cooker"}
