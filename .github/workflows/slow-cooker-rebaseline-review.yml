@@ -54,5 +54,6 @@ jobs:
           path: |
             verticals/slow_cooker/output/quality_gate.json
             verticals/slow_cooker/output/pipeline_metrics.json
+            verticals/slow_cooker/output/source_coverage.csv
             verticals/slow_cooker/output/authority.json
             verticals/slow_cooker/docs/api/manifest.json
