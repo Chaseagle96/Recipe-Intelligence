@@ -39,6 +39,7 @@ from .quality_gate import (
     load_quality_gate_policy,
     write_quality_gate,
 )
+from .recovery import pending_plan, prepare_probe_state, review_fresh_ranking, scope_fingerprint
 from .reporting import write_csv_outputs, write_dashboard, write_workbook
 from .schemas import validate_observation_record, validate_ranked_recipe, validate_records, validate_source_health
 
@@ -97,6 +98,14 @@ def _run(args: argparse.Namespace) -> None:
     run_at = now_iso()
     previous_summary, previous_rankings = load_previous_serving_snapshot("output")
     state = load_state(args.state)
+    plan_path = getattr(args, "rebaseline_plan", None)
+    plan = (
+        pending_plan(plan_path, state, Path("output/leaderboard.csv"), args.mode, args.max_urls is not None)
+        if plan_path is not None
+        else None
+    )
+    if plan is not None:
+        prepare_probe_state(state)
     sources = load_sources(args.sources)
     model_params, model_payload = load_model_config(args.model_config)
     storage_policy = load_storage_policy(args.storage_config)
@@ -109,7 +118,7 @@ def _run(args: argparse.Namespace) -> None:
 
     discovery_results: list[dict] = []
     should_discover = effective_mode in {"daily", "deep", "smoke"} or not state.get("url_catalog")
-    if should_discover:
+    if should_discover and plan is None:
         discovery_mode = "deep" if effective_mode == "deep" else "daily"
         for cfg in sources:
             try:
@@ -136,6 +145,11 @@ def _run(args: argparse.Namespace) -> None:
         global_max_urls=args.max_urls,
         hourly_limit=args.hourly_limit,
     )
+    transition_scope = ""
+    if plan is not None:
+        transition_scope = scope_fingerprint(sources, targets)
+        if transition_scope != plan["probe"]["scope_hash"]:
+            raise ValueError("Effective source or frozen catalog scope no longer matches the reviewed baseline")
     rows, crawl_coverage, crawl_events = crawl_targets(targets, sources, state, run_at)
     media_stats = enrich_ambiguous_perceptual_hashes(rows, state, max_fetches=20)
 
@@ -220,6 +234,41 @@ def _run(args: argparse.Namespace) -> None:
         deduplicated_count=int(method.get("deduplicated_count") or 0),
         policy=quality_policy,
     )
+    if plan is not None:
+        previous_gate = quality_gate
+        trial = plan["probe"]
+        quality_gate = evaluate_publish_gate(
+            {
+                "ranked_recipes": trial["ranked_count"],
+                "model_version": trial["model_version"],
+                "model_semver": trial["model_semver"],
+                "deduplicated_count": previous_summary.get("deduplicated_count", 0),
+            },
+            [{"recipe_id": recipe_id} for recipe_id in trial["top50"]],
+            ranked,
+            pipeline_metrics,
+            mode=effective_mode,
+            model_version=model_version,
+            model_semver=model_semver,
+            deduplicated_count=int(method.get("deduplicated_count") or 0),
+            policy=quality_policy,
+        )
+        transition = review_fresh_ranking(
+            plan,
+            observed_scope=transition_scope,
+            model_version=model_version,
+            model_semver=model_semver,
+            started=run_at,
+            finished=now_iso(),
+            ranked=ranked,
+            gate=quality_gate,
+            pages_not_modified=pipeline_metrics["pages_not_modified"],
+        )
+        quality_gate["rebaseline"] = transition
+        quality_gate["superseded_baseline_gate"] = previous_gate
+        quality_gate["failures"].extend(transition["failures"])
+        quality_gate["passed"] = not quality_gate["failures"]
+        state["ranking_rebaseline_id"] = plan["id"]
     if effective_mode != "smoke":
         assert_publishable(quality_gate)
 
@@ -301,7 +350,7 @@ def _run(args: argparse.Namespace) -> None:
         "ranked_recipes": len(ranked),
         "configured_sources": len(sources),
         "catalog_urls": len(state.get("url_catalog", {})),
-        "targets_this_run": len(targets),
+        "targets_this_run": len(targets) - int(pipeline_metrics.get("access_denied_skipped") or 0),
         "global_prior": method.get("global_prior"),
         "volume_prior_m": method.get("volume_prior_m"),
         "candidate_count": method.get("candidate_count"),
@@ -441,6 +490,7 @@ def main() -> None:
     parser.add_argument("--max-urls", type=int, default=None, help="Per-source fetch cap override")
     parser.add_argument("--hourly-limit", type=int, default=100, help="Global hourly refresh target cap")
     parser.add_argument("--stale-days", type=int, default=14)
+    parser.add_argument("--rebaseline-plan", type=Path)
     args = parser.parse_args()
     with exclusive_lock(args.state):
         _run(args)

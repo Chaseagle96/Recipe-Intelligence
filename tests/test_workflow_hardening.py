@@ -43,7 +43,7 @@ def _step(payload: dict[str, Any], job: str, name: str) -> dict[str, Any]:
 
 def test_all_workflows_parse_and_external_actions_use_reviewed_shas() -> None:
     paths = sorted(WORKFLOW_ROOT.glob("*.yml"))
-    assert len(paths) == 14
+    assert len(paths) == 15
 
     for path in paths:
         payload = _load(path)
@@ -230,3 +230,14 @@ def test_readme_uses_production_equivalent_vertical_entrypoints() -> None:
     assert "airfryer_rankings.run" not in readme
     assert "airfryer_rankings.ops run-vertical --vertical air-fryer --mode hourly" in readme
     assert "airfryer_rankings.ops run-vertical --vertical slow-cooker --mode hourly" in readme
+
+
+def test_rebaseline_rehearsal_is_read_only() -> None:
+    path = WORKFLOW_ROOT / "slow-cooker-rebaseline-review.yml"
+    payload = _load(path)
+    assert set(payload["on"]) == {"pull_request"}
+    assert payload["permissions"] == {"contents": "read"}
+    assert payload["jobs"]["certify-rehearsal"]["steps"][0]["with"]["persist-credentials"] == "false"
+    script = path.read_text(encoding="utf-8")
+    assert "git push" not in script
+    assert "deploy-pages" not in script

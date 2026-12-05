@@ -12292,6 +12292,7 @@
     }
   },
   "manual_overrides": {},
+  "manual_sources_only": true,
   "schema_version": 1,
   "source_gate_version": 2,
   "vertical": "slow_cooker"

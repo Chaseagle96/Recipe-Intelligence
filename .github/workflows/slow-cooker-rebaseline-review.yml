@@ -1,0 +1,58 @@
+name: Slow Cooker baseline certification rehearsal
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'config/verticals/slow_cooker/ranking_rebaseline.json'
+      - '.github/workflows/slow-cooker-rebaseline-review.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slow-cooker-baseline-rehearsal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  certify-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - name: Check and certify the exact candidate without publishing
+        shell: bash
+        run: |
+          set -eu
+          export PYTHONPATH=src
+          python -m airfryer_rankings.ops validate-source-network --vertical slow-cooker
+          python -m airfryer_rankings.ops run-vertical --vertical slow-cooker --mode daily
+          python -m airfryer_rankings.ops rebuild-mobile-corpus --vertical slow-cooker
+          python -m airfryer_rankings.ops validate-mobile-manifest --vertical slow-cooker
+          python -m airfryer_rankings.ops publish-authority --vertical slow-cooker
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("verticals/slow_cooker")
+          result = json.loads((root / "output/quality_gate.json").read_text())
+          authority = json.loads((root / "docs/api/authority.json").read_text())
+          assert result["passed"] and result["rebaseline"]["passed"]
+          assert authority["authoritative"] and authority["effective_source_count"] == 14
+          print(json.dumps({"rebaseline": result["rebaseline"], "metrics": result["metrics"], "authority": authority}))
+          PY
+      - name: Preserve certification evidence (not a deployment)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: slow-cooker-rebaseline-certification
+          path: |
+            verticals/slow_cooker/output/quality_gate.json
+            verticals/slow_cooker/output/pipeline_metrics.json
+            verticals/slow_cooker/output/authority.json
+            verticals/slow_cooker/docs/api/manifest.json

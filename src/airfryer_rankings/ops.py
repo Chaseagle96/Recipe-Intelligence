@@ -92,6 +92,12 @@ def run_vertical(
         sources = smoke_path
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(repo_root / "src")
+    reset_plan = definition.source_config_path.with_name("ranking_rebaseline.json")
+    rebaseline_args = (
+        ["--rebaseline-plan", str(reset_plan)]
+        if definition.id == "slow_cooker" and sources is None and reset_plan.is_file()
+        else []
+    )
     command = [
         sys.executable,
         "-m",
@@ -108,6 +114,7 @@ def run_vertical(
         str(definition.storage_config_path),
         "--slo-config",
         str(repo_root / "config/slo.yaml"),
+        *rebaseline_args,
         *(
             extra_args
             or (["--max-urls", "2", "--hourly-limit", "6"] if mode == "smoke" else [])

@@ -110,6 +110,10 @@ def normalize_candidate_domain(value: str) -> str | None:
     domain policy explicitly chooses otherwise.
     """
 
+    return _normalize_domain(value, collapse_www=True)
+
+
+def _normalize_domain(value: str, *, collapse_www: bool) -> str | None:
     raw = str(value or "").strip()
     if not raw:
         return None
@@ -124,7 +128,7 @@ def normalize_candidate_domain(value: str) -> str | None:
     host = (parsed.hostname or "").strip().rstrip(".").lower()
     if not host:
         return None
-    if host.startswith("www."):
+    if collapse_www and host.startswith("www."):
         host = host[4:]
     try:
         host = host.encode("idna").decode("ascii")
@@ -192,10 +196,11 @@ def _public_ip(address: str) -> bool:
 
 
 def resolve_public_addresses(host: str, resolver: Resolver = socket.getaddrinfo) -> tuple[str, ...]:
-    normalized = normalize_candidate_domain(host)
-    if not normalized:
+    normalized = _normalize_domain(host, collapse_www=False)
+    canonical = normalize_candidate_domain(host)
+    if not normalized or not canonical:
         raise UnsafeNetworkTarget(f"invalid hostname: {host!r}")
-    if normalized in _BLOCKED_EXACT_HOSTS or normalized.endswith(_PRIVATE_HOST_SUFFIXES):
+    if canonical in _BLOCKED_EXACT_HOSTS or normalized.endswith(_PRIVATE_HOST_SUFFIXES):
         raise UnsafeNetworkTarget(f"private hostname is not allowed: {normalized}")
     try:
         answers = resolver(normalized, None, type=socket.SOCK_STREAM)
@@ -222,8 +227,10 @@ def _normalize_public_url(url: str) -> str:
     if parsed.username or parsed.password:
         raise UnsafeNetworkTarget("URLs containing credentials are not allowed")
     host = parsed.hostname or ""
-    normalized = normalize_candidate_domain(host)
-    if not normalized:
+    # Collapse www only for publisher grouping, never for a network hop:
+    # otherwise a valid apex-to-www redirect is sent back to the apex.
+    normalized = _normalize_domain(host, collapse_www=False)
+    if not normalized or not normalize_candidate_domain(host):
         raise UnsafeNetworkTarget(f"invalid public hostname: {host!r}")
     try:
         port = parsed.port

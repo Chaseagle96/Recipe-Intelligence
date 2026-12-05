@@ -82,11 +82,11 @@ def test_slow_cooker_scope_evicts_retained_cross_vertical_recipe_before_scoring(
         "recipes": {
             "birria": _recipe(
                 "birria",
-                "budgetbytes.com",
+                "wellplated.com",
                 5.0,
                 50000,
                 title="Birria Tacos",
-                url="https://www.budgetbytes.com/birria-tacos/",
+                url="https://www.wellplated.com/birria-tacos/",
             ),
             "slow-lemon": _recipe(
                 "slow-lemon",
@@ -97,7 +97,7 @@ def test_slow_cooker_scope_evicts_retained_cross_vertical_recipe_before_scoring(
                 url="https://www.skinnytaste.com/slow-cooker-lemon-feta-chicken/",
             ),
         },
-        "effective_source_domains": ["budgetbytes.com", "skinnytaste.com"],
+        "effective_source_domains": ["wellplated.com", "skinnytaste.com"],
         "rank_history": [],
     }
 
@@ -109,4 +109,4 @@ def test_slow_cooker_scope_evicts_retained_cross_vertical_recipe_before_scoring(
 
     assert [row["recipe_id"] for row in ranked] == ["slow-lemon"]
     assert method["candidate_count"] == 1
-    assert "budgetbytes.com" not in method["source_adjustments"]
+    assert "wellplated.com" not in method["source_adjustments"]

@@ -136,3 +136,31 @@ def test_failed_quality_gate_writes_no_artifacts_or_state(monkeypatch, tmp_path:
     assert writes == []
     assert saved == []
     assert not (tmp_path / "output/summary.json").exists()
+
+
+def test_failed_rebaseline_does_not_write_or_consume_plan(monkeypatch, tmp_path: Path) -> None:
+    from airfryer_rankings.quality_gate import PublishGateError
+
+    args, writes, saved = _run_contract(monkeypatch, tmp_path, mode="daily", publishable=False)
+    args.rebaseline_plan = tmp_path / "reviewed-plan.json"
+    plan = {
+        "id": "test",
+        "probe": {
+            "scope_hash": "scope",
+            "ranked_count": 963,
+            "model_version": 5,
+            "model_semver": "5.0.0",
+            "top50": [],
+        },
+    }
+    monkeypatch.setattr(run_module, "pending_plan", lambda *_: plan)
+    monkeypatch.setattr(run_module, "scope_fingerprint", lambda *_: "scope")
+    monkeypatch.setattr(run_module, "build_pipeline_metrics", lambda *_: ({"pages_not_modified": 0}, [], []))
+    monkeypatch.setattr(run_module, "evaluate_publish_gate", lambda *_a, **_k: {"passed": False, "failures": []})
+    monkeypatch.setattr(run_module, "review_fresh_ranking", lambda *_a, **_k: {"failures": ["unstable ranking"]})
+    monkeypatch.setattr(run_module, "discover_source_urls", lambda *_a, **_k: pytest.fail("catalog changed"))
+
+    with pytest.raises(PublishGateError, match="unstable ranking"):
+        run_module._run(args)
+    assert writes == []
+    assert saved == []

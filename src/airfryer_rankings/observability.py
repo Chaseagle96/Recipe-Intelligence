@@ -71,6 +71,7 @@ def build_pipeline_metrics(
         "recognized_recipe_responses": recognized,
         "verified_recipe_responses": verified,
         "crawl_errors": errors,
+        "access_denied_skipped": sum(int(row.get("access_denied_skipped") or 0) for row in coverage),
         "crawl_success_rate": _rate(transport_successes, max(1, total_targets)),
         "fetch_success_rate": _rate(transport_successes, max(1, total_targets)),
         "extract_success_rate": extraction_rate,
