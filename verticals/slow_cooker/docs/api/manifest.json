@@ -1,13 +1,58 @@
 {
   "authority": {
-    "authoritative": false,
+    "authoritative": true,
     "authority_contract_version": 2,
+    "catalog_fingerprint_sha256": "97f0068da7ab47f667f50be112dabccc6b148185ee7b3d49b7b9901d9d42c2db",
     "catalog_sync_generated_at": "2026-12-05T19:08:05.095386+00:00",
-    "invalidated_at": "2026-12-05T19:37:22.512379+00:00",
-    "last_ranking_generated_at": "2026-12-05T17:55:08.476296+00:00",
-    "reason": "source_or_catalog_generation_advanced",
+    "effective_catalog_url_count": 1431,
+    "effective_source_count": 14,
+    "effective_sources": [
+      "cookingclassy.com",
+      "delish.com",
+      "downshiftology.com",
+      "kelvinskitchen.com",
+      "kristineskitchenblog.com",
+      "natashaskitchen.com",
+      "pinchofyum.com",
+      "platedcravings.com",
+      "recipetineats.com",
+      "skinnytaste.com",
+      "spendwithpennies.com",
+      "tasteofhome.com",
+      "thepioneerwoman.com",
+      "wellplated.com"
+    ],
+    "full_catalog_baseline": true,
+    "generation_fingerprint_sha256": "0e7fa66e7b231d40c449318396c76d8190d21a930c05376dda58c3b8ae39039f",
+    "input_fingerprint_sha256": "9345352ca671ae14249645c0ca650510763e87b6450c3502db15aab5b28eb697",
+    "leaderboard_fingerprint_sha256": "c00aa152f4ae8e7f9271f2692e206cd1adf64977ef525ab09a42e638d8bf7975",
+    "leaderboard_sources": [
+      "cookingclassy.com",
+      "delish.com",
+      "downshiftology.com",
+      "kelvinskitchen.com",
+      "kristineskitchenblog.com",
+      "natashaskitchen.com",
+      "pinchofyum.com",
+      "platedcravings.com",
+      "recipetineats.com",
+      "skinnytaste.com",
+      "spendwithpennies.com",
+      "tasteofhome.com",
+      "thepioneerwoman.com",
+      "wellplated.com"
+    ],
+    "model_semver": "5.2.0",
+    "model_version": 5,
+    "ranked_recipe_count": 973,
+    "ranking_generated_at": "2026-12-05T19:38:24.221365+00:00",
+    "ranking_mode": "daily",
+    "raw_catalog_url_count": 4133,
     "source_expansion_generated_at": "2026-12-05T18:50:20.030110+00:00",
-    "status": "refresh_required",
+    "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
+    "source_gate_version": 2,
+    "status": "authoritative",
+    "targets_this_run": 1431,
     "vertical": "slow_cooker"
   },
   "catalog_url_count": 4133,
@@ -73,13 +118,64 @@
     "discover": 973,
     "explore": 24
   },
-  "generated_at": "2026-12-05T17:55:08.476296+00:00",
+  "generated_at": "2026-12-05T19:38:24.221365+00:00",
   "page_size": 100,
-  "pages": [],
-  "ranked_recipe_count": 0,
-  "ranked_serving_available": false,
-  "ranked_serving_status": "refresh_required",
-  "recipe_count": 0,
+  "pages": [
+    {
+      "count": 100,
+      "index": 1,
+      "path": "recipes/0001.json"
+    },
+    {
+      "count": 100,
+      "index": 2,
+      "path": "recipes/0002.json"
+    },
+    {
+      "count": 100,
+      "index": 3,
+      "path": "recipes/0003.json"
+    },
+    {
+      "count": 100,
+      "index": 4,
+      "path": "recipes/0004.json"
+    },
+    {
+      "count": 100,
+      "index": 5,
+      "path": "recipes/0005.json"
+    },
+    {
+      "count": 100,
+      "index": 6,
+      "path": "recipes/0006.json"
+    },
+    {
+      "count": 100,
+      "index": 7,
+      "path": "recipes/0007.json"
+    },
+    {
+      "count": 100,
+      "index": 8,
+      "path": "recipes/0008.json"
+    },
+    {
+      "count": 100,
+      "index": 9,
+      "path": "recipes/0009.json"
+    },
+    {
+      "count": 73,
+      "index": 10,
+      "path": "recipes/0010.json"
+    }
+  ],
+  "ranked_recipe_count": 973,
+  "ranked_serving_available": true,
+  "ranked_serving_status": "authoritative",
+  "recipe_count": 973,
   "schema_version": 1,
   "vertical": {
     "id": "slow_cooker",
