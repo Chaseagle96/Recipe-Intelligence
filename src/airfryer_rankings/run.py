@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from collections import Counter
 from pathlib import Path
 
 from .analytics import write_duckdb_cache
@@ -83,6 +85,14 @@ def _write_json(path: str | Path, payload: dict) -> str:
 
 
 def _run(args: argparse.Namespace) -> None:
+    attempt_report = args.attempt_report
+    if attempt_report is not None:
+        attempt_report = Path(attempt_report).resolve()
+        state_path = Path(args.state).resolve()
+        serving_roots = (Path(folder).resolve() for folder in ("output", "data", "docs"))
+        if attempt_report == state_path or any(attempt_report.is_relative_to(root) for root in serving_roots):
+            raise ValueError("attempt report must be outside the state and serving paths")
+
     for folder in (
         "data/observations",
         "data/anomalies",
@@ -220,6 +230,33 @@ def _run(args: argparse.Namespace) -> None:
         deduplicated_count=int(method.get("deduplicated_count") or 0),
         policy=quality_policy,
     )
+    if attempt_report is not None:
+        # This run's diagnostic is separate from the last publishable snapshot.
+        # Only aggregate crawl/discovery outcomes, never response bodies or URLs.
+        failures_by_source = Counter(
+            (str(event["source"]), str(event["type"]), str(event.get("status") or event.get("error") or ""))
+            for event in crawl_events
+            if event.get("type") in {"fetch_error", "recipe_disappeared", "robots_denied"}
+        )
+        _write_json(
+            attempt_report,
+            {
+                "run_at": run_at,
+                "requested_mode": requested_mode,
+                "effective_mode": effective_mode,
+                "quality_gate": quality_gate,
+                "pipeline_metrics": pipeline_metrics,
+                "crawl_by_source": crawl_coverage,
+                "discovery_by_source": [
+                    {key: row.get(key) for key in ("source", "status", "discovered_urls", "new_urls")}
+                    for row in discovery_results
+                ],
+                "crawl_failures": [
+                    {"source": source, "type": kind, "detail": detail, "count": count}
+                    for (source, kind, detail), count in sorted(failures_by_source.items())
+                ],
+            },
+        )
     if effective_mode != "smoke":
         assert_publishable(quality_gate)
 
@@ -441,6 +478,12 @@ def main() -> None:
     parser.add_argument("--max-urls", type=int, default=None, help="Per-source fetch cap override")
     parser.add_argument("--hourly-limit", type=int, default=100, help="Global hourly refresh target cap")
     parser.add_argument("--stale-days", type=int, default=14)
+    parser.add_argument(
+        "--attempt-report",
+        type=Path,
+        default=os.getenv("RECIPE_INTELLIGENCE_ATTEMPT_REPORT"),
+        help="Write current-run diagnostics outside the publishable snapshot",
+    )
     args = parser.parse_args()
     with exclusive_lock(args.state):
         _run(args)

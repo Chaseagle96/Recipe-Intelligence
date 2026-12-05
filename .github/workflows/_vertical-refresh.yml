@@ -110,6 +110,7 @@ jobs:
         env:
           VERTICAL: ${{ inputs.vertical }}
           MODE: ${{ inputs.mode }}
+          RECIPE_INTELLIGENCE_ATTEMPT_REPORT: ${{ runner.temp }}/recipe-intelligence-attempt.json
         shell: bash
         run: |
           PYTHONPATH=src python -m airfryer_rankings.ops run-vertical \
@@ -196,6 +197,7 @@ jobs:
             ${{ steps.vertical.outputs.root }}/output/storage_health.json
             ${{ steps.vertical.outputs.root }}/output/authority.json
             ${{ steps.vertical.outputs.root }}/output/summary.json
+            ${{ runner.temp }}/recipe-intelligence-attempt.json
             coverage.xml
 
       - name: Upload history Parquet archive

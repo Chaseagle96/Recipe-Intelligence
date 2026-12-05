@@ -43,7 +43,7 @@ def _step(payload: dict[str, Any], job: str, name: str) -> dict[str, Any]:
 
 def test_all_workflows_parse_and_external_actions_use_reviewed_shas() -> None:
     paths = sorted(WORKFLOW_ROOT.glob("*.yml"))
-    assert len(paths) == 14
+    assert len(paths) == 15
 
     for path in paths:
         payload = _load(path)
@@ -230,3 +230,21 @@ def test_readme_uses_production_equivalent_vertical_entrypoints() -> None:
     assert "airfryer_rankings.run" not in readme
     assert "airfryer_rankings.ops run-vertical --vertical air-fryer --mode hourly" in readme
     assert "airfryer_rankings.ops run-vertical --vertical slow-cooker --mode hourly" in readme
+
+
+def test_ranking_recovery_check_cannot_publish_and_uploads_only_attempt_diagnostics() -> None:
+    path = WORKFLOW_ROOT / "ranking-recovery-check.yml"
+    text = path.read_text(encoding="utf-8")
+    workflow = _load(path)
+    assert workflow["permissions"] == {"contents": "read"}
+    check = workflow["jobs"]["check"]
+    assert "permissions" not in check
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in check["if"]
+    assert "startsWith(github.head_ref, 'diagnostics/ranking-recovery/')" in check["if"]
+    steps = check["steps"]
+    assert steps[0]["with"]["persist-credentials"] == "false"
+    assert not any("uses" in step and "deploy" in step["uses"] for step in steps)
+    assert "publish-authority" not in text
+    assert steps[-2]["env"]["MODE"] == "${{ inputs.mode || 'daily' }}"
+    assert steps[-1]["if"] == "always()"
+    assert steps[-1]["with"]["path"].endswith("/recipe-intelligence-attempt.json")
