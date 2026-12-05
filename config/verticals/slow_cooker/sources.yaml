@@ -1,59 +1,99 @@
 defaults:
   max_urls: 250
   delay: 0.15
-  include_pattern: '(?:slow[-_ ]?cook(?:er|ing|ed)|crock[-_ ]?pot)'
+  include_pattern: (?:slow[-_ ]?cook(?:er|ing|ed)|crock[-_ ]?pot)
   allow_unmatched_discovery_links: false
 sources:
-  - domain: allrecipes.com
-  - domain: foodnetwork.com
-    discovery_urls:
-      - https://www.foodnetwork.com/topics/easy-slow-cooking.html
-      - https://www.foodnetwork.com/recipes/main-dish/slow-cooker-main-dishes
-  - domain: delish.com
-  - domain: eatingwell.com
-  - domain: tasteofhome.com
-  - domain: skinnytaste.com
-    discovery_urls:
-      - https://www.skinnytaste.com/recipes/slow-cooker/
-  - domain: therecipecritic.com
-    discovery_urls:
-      - https://therecipecritic.com/slow-cooker-recipes/
-  - domain: spendwithpennies.com
-    discovery_urls:
-      - https://www.spendwithpennies.com/category/recipes/slow-cooker/
-  - domain: pinchofyum.com
-  - domain: budgetbytes.com
-    discovery_urls:
-      - https://www.budgetbytes.com/category/recipes/slow-cooker/
-  - domain: simplyrecipes.com
-  - domain: wellplated.com
-    discovery_urls:
-      - https://www.wellplated.com/category/recipes-by-type/slow-cooker/
-  - domain: natashaskitchen.com
-  - domain: downshiftology.com
-  - domain: gimmesomeoven.com
-  - domain: lecremedelacrumb.com
-  - domain: therealfooddietitians.com
-  - domain: loveandlemons.com
-  - domain: thepioneerwoman.com
-  - domain: cookingclassy.com
-  - domain: iheartnaptime.net
-  - domain: feelgoodfoodie.net
-  - domain: kristineskitchenblog.com
-  - domain: jocooks.com
-  - domain: recipetineats.com
-    discovery_urls:
-      - https://www.recipetineats.com/category/slow-cooker-recipes/
-  - domain: bbcgoodfood.com
-  - domain: seriouseats.com
-  - domain: thekitchn.com
-  - domain: foodandwine.com
-  - domain: ambitiouskitchen.com
-  - domain: eatingbirdfood.com
-  - domain: wholesomeyum.com
-  - domain: dinneratthezoo.com
-  - domain: diethood.com
-  - domain: twopeasandtheirpod.com
-  - domain: platedcravings.com
-  - domain: rachelcooks.com
-  - domain: melskitchencafe.com
+- domain: delish.com
+- domain: tasteofhome.com
+- domain: skinnytaste.com
+  discovery_urls:
+  - https://www.skinnytaste.com/recipes/slow-cooker/
+- domain: spendwithpennies.com
+  discovery_urls:
+  - https://www.spendwithpennies.com/category/recipes/slow-cooker/
+- domain: pinchofyum.com
+- domain: wellplated.com
+  discovery_urls:
+  - https://www.wellplated.com/category/recipes-by-type/slow-cooker/
+- domain: natashaskitchen.com
+- domain: downshiftology.com
+- domain: thepioneerwoman.com
+- domain: cookingclassy.com
+- domain: kristineskitchenblog.com
+- domain: recipetineats.com
+  discovery_urls:
+  - https://www.recipetineats.com/category/slow-cooker-recipes/
+- domain: platedcravings.com
+- domain: kelvinskitchen.com
+  max_urls: 300
+  delay: 0.25
+  sitemap_urls:
+  - https://kelvinskitchen.com/sitemap_index.xml
+  discovery_urls:
+  - https://kelvinskitchen.com/recipe/mexican-slow-cooker-chicken-enchiladas/
+  - https://kelvinskitchen.com/recipe/slow-cooker-lasagna/
+  - https://kelvinskitchen.com/recipe/crockpot-chili/
+  - https://kelvinskitchen.com/recipe/slow-cooker-stuffed-cabbage-rolls/
+  - https://kelvinskitchen.com/recipe/fall-slow-cooker-dinner-dominican-taco-soup/
+  rating_selector: ''
+  count_selector: ''
+  include_pattern: (?:slow[-_ ]?cook(?:er|ing|ed)|crock[-_ ]?pot)
+  allow_unmatched_discovery_links: false
+- domain: allrecipes.com
+  enabled: false
+- domain: foodnetwork.com
+  discovery_urls:
+  - https://www.foodnetwork.com/topics/easy-slow-cooking.html
+  - https://www.foodnetwork.com/recipes/main-dish/slow-cooker-main-dishes
+  enabled: false
+- domain: eatingwell.com
+  enabled: false
+- domain: therecipecritic.com
+  discovery_urls:
+  - https://therecipecritic.com/slow-cooker-recipes/
+  enabled: false
+- domain: budgetbytes.com
+  discovery_urls:
+  - https://www.budgetbytes.com/category/recipes/slow-cooker/
+  enabled: false
+- domain: simplyrecipes.com
+  enabled: false
+- domain: gimmesomeoven.com
+  enabled: false
+- domain: lecremedelacrumb.com
+  enabled: false
+- domain: therealfooddietitians.com
+  enabled: false
+- domain: loveandlemons.com
+  enabled: false
+- domain: iheartnaptime.net
+  enabled: false
+- domain: feelgoodfoodie.net
+  enabled: false
+- domain: jocooks.com
+  enabled: false
+- domain: bbcgoodfood.com
+  enabled: false
+- domain: seriouseats.com
+  enabled: false
+- domain: thekitchn.com
+  enabled: false
+- domain: foodandwine.com
+  enabled: false
+- domain: ambitiouskitchen.com
+  enabled: false
+- domain: eatingbirdfood.com
+  enabled: false
+- domain: wholesomeyum.com
+  enabled: false
+- domain: dinneratthezoo.com
+  enabled: false
+- domain: diethood.com
+  enabled: false
+- domain: twopeasandtheirpod.com
+  enabled: false
+- domain: rachelcooks.com
+  enabled: false
+- domain: melskitchencafe.com
+  enabled: false

@@ -151,6 +151,10 @@ def _crawler_get(session, url: str, cfg: SourceConfig, timeout: int = 25, header
     return get_for_source(session, url, cfg, timeout, headers=headers)
 
 
+ACCESS_DENIED_STATUSES = frozenset({401, 402, 403})
+INITIAL_ACCESS_DENIAL_LIMIT = 3
+
+
 def crawl_targets(
     targets: Iterable[dict],
     sources: Iterable[SourceConfig],
@@ -187,6 +191,7 @@ def crawl_targets(
             "errors": 0,
             "http_403": 0,
             "http_429": 0,
+            "access_denied_skipped": 0,
             "dom_structure_changes": 0,
             "dom_structure_variances": 0,
             "dom_structure_breaks": 0,
@@ -198,7 +203,8 @@ def crawl_targets(
             "robots_status": robots_status,
             "status": "ok",
         }
-        for target in source_targets:
+        initial_denials = 0
+        for index, target in enumerate(source_targets):
             url = target["url"]
             entry = catalog.setdefault(url, dict(target))
             cached_recipe = recipes.get(entry.get("recipe_id", ""), {})
@@ -340,6 +346,10 @@ def crawl_targets(
                 http_status = getattr(exc.response, "status_code", None)
                 entry["last_checked"] = run_at
                 entry["last_status"] = f"http_{http_status}" if http_status else "http_error"
+                if http_status in ACCESS_DENIED_STATUSES and not (metrics["fetched"] or metrics["not_modified"]):
+                    initial_denials += 1
+                else:
+                    initial_denials = 0
                 if http_status == 403:
                     metrics["http_403"] += 1
                 if http_status == 429:
@@ -368,6 +378,7 @@ def crawl_targets(
                         }
                     )
             except Exception as exc:
+                initial_denials = 0
                 metrics["errors"] += 1
                 entry.update({"last_checked": run_at, "last_status": f"error:{type(exc).__name__}"})
                 events.append(
@@ -379,6 +390,11 @@ def crawl_targets(
                         "timestamp": run_at,
                     }
                 )
+            if initial_denials >= INITIAL_ACCESS_DENIAL_LIMIT:
+                # Do not continue mass requests against a publisher denying access.
+                # Planned but skipped pages remain in the coverage denominator.
+                metrics["access_denied_skipped"] = len(source_targets) - index - 1
+                break
             if cfg.delay > 0:
                 time.sleep(cfg.delay)
 

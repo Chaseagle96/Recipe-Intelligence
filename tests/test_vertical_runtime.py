@@ -14,7 +14,7 @@ from airfryer_rankings.runtime import vertical_name, vertical_output_path, verti
 
 def test_slow_cooker_registry_has_independent_discovery_pattern() -> None:
     sources = load_sources("config/verticals/slow_cooker/sources.yaml")
-    assert len(sources) >= 30
+    assert len(sources) == 14
     assert all(not source.allow_unmatched_discovery_links for source in sources)
     pattern = re.compile(sources[0].include_pattern, re.I)
     assert pattern.search("slow-cooker chicken")

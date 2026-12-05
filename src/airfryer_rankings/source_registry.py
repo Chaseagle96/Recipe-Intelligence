@@ -62,6 +62,9 @@ def _validate_source_registry_shape(payload: dict, target: Path) -> None:
                 f"Source registry field {field!r} must be {expected_type.__name__}: {target}"
             )
 
+    if "manual_sources_only" in payload and type(payload["manual_sources_only"]) is not bool:
+        raise PersistenceValidationError(f"manual_sources_only must be a boolean: {target}")
+
     for field in ("schema_version", "source_gate_version"):
         value = payload.get(field)
         if value is None:
@@ -312,6 +315,8 @@ def _source_config_from_record(record: dict, defaults: SourceConfig) -> SourceCo
 
 def effective_source_configs(base_sources: Iterable[SourceConfig], registry: dict) -> list[SourceConfig]:
     base = list(base_sources)
+    if registry.get("manual_sources_only") is True:
+        return base
     base_domains = {cfg.domain for cfg in base}
     defaults = base[0] if base else SourceConfig(domain="example.invalid")
     output = list(base)
