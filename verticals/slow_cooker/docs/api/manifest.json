@@ -2,9 +2,9 @@
   "authority": {
     "authoritative": true,
     "authority_contract_version": 2,
-    "catalog_fingerprint_sha256": "97f0068da7ab47f667f50be112dabccc6b148185ee7b3d49b7b9901d9d42c2db",
+    "catalog_fingerprint_sha256": "f8a2e63c3d2ebff1c33f081d956090d98e0658ca0ad04102fab665b71fbe60fb",
     "catalog_sync_generated_at": "2026-12-05T19:08:05.095386+00:00",
-    "effective_catalog_url_count": 1431,
+    "effective_catalog_url_count": 1432,
     "effective_source_count": 14,
     "effective_sources": [
       "cookingclassy.com",
@@ -22,10 +22,10 @@
       "thepioneerwoman.com",
       "wellplated.com"
     ],
-    "full_catalog_baseline": false,
-    "generation_fingerprint_sha256": "9dcce94382b5930e19a2a0892b9947f1b101878addb1123d92bc6e0bba697e6f",
-    "input_fingerprint_sha256": "9345352ca671ae14249645c0ca650510763e87b6450c3502db15aab5b28eb697",
-    "leaderboard_fingerprint_sha256": "69b218a4088845e5cfa1ac45f35351ce768ca91bccfab6e5c932b99840ec2f65",
+    "full_catalog_baseline": true,
+    "generation_fingerprint_sha256": "938261a920feaf6b63a2ad1d1d4434018feea09b15512f09824729ef251d2098",
+    "input_fingerprint_sha256": "a70540e421fc963730b2473c3a6dae06c9d706831fe2ee57316e5f729d5563ec",
+    "leaderboard_fingerprint_sha256": "d8e5b83b7bb91f6bebf8dfd62bbeda2b1a1468fe027eada58351bf9bdf20706b",
     "leaderboard_sources": [
       "cookingclassy.com",
       "delish.com",
@@ -44,18 +44,18 @@
     ],
     "model_semver": "5.2.0",
     "model_version": 5,
-    "ranked_recipe_count": 973,
-    "ranking_generated_at": "2026-12-06T07:58:16.595979+00:00",
-    "ranking_mode": "hourly",
-    "raw_catalog_url_count": 4133,
+    "ranked_recipe_count": 974,
+    "ranking_generated_at": "2026-12-06T17:49:05.773146+00:00",
+    "ranking_mode": "daily",
+    "raw_catalog_url_count": 4134,
     "source_expansion_generated_at": "2026-12-05T18:50:20.030110+00:00",
     "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
     "source_gate_version": 2,
     "status": "authoritative",
-    "targets_this_run": 100,
+    "targets_this_run": 1432,
     "vertical": "slow_cooker"
   },
-  "catalog_url_count": 4133,
+  "catalog_url_count": 4134,
   "content_policy": {
     "corpus": "all normalized recipe records are published with serveability metadata; default Discover remains ranking-gated",
     "ingredients": "factual structured ingredient lines",
@@ -108,17 +108,17 @@
       "path": "corpus/0009.json"
     },
     {
-      "count": 97,
+      "count": 98,
       "index": 10,
       "path": "corpus/0010.json"
     }
   ],
-  "corpus_recipe_count": 997,
+  "corpus_recipe_count": 998,
   "corpus_status_counts": {
-    "discover": 973,
+    "discover": 974,
     "explore": 24
   },
-  "generated_at": "2026-12-06T07:58:16.595979+00:00",
+  "generated_at": "2026-12-06T17:49:05.773146+00:00",
   "page_size": 100,
   "pages": [
     {
@@ -167,15 +167,15 @@
       "path": "recipes/0009.json"
     },
     {
-      "count": 73,
+      "count": 74,
       "index": 10,
       "path": "recipes/0010.json"
     }
   ],
-  "ranked_recipe_count": 973,
+  "ranked_recipe_count": 974,
   "ranked_serving_available": true,
   "ranked_serving_status": "authoritative",
-  "recipe_count": 973,
+  "recipe_count": 974,
   "schema_version": 1,
   "vertical": {
     "id": "slow_cooker",
