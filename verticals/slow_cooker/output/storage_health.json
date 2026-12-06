@@ -3,34 +3,34 @@
   "automatic_upload_enabled": false,
   "by_root": [
     {
-      "bytes": 5287133,
-      "files": 12,
-      "records": 4817,
+      "bytes": 6413384,
+      "files": 13,
+      "records": 5839,
       "root": "data/observations"
     },
     {
-      "bytes": 1242614,
-      "files": 12,
-      "records": 2236,
+      "bytes": 1353607,
+      "files": 13,
+      "records": 2436,
       "root": "data/rankings"
     },
     {
-      "bytes": 77153,
-      "files": 12,
-      "records": 312,
+      "bytes": 86876,
+      "files": 13,
+      "records": 326,
       "root": "data/coverage"
     },
     {
-      "bytes": 28654,
-      "files": 7,
-      "records": 108,
+      "bytes": 35656,
+      "files": 8,
+      "records": 136,
       "root": "data/anomalies"
     }
   ],
   "bytes_threshold": 536870912,
-  "ndjson_bytes": 6635554,
-  "ndjson_files": 43,
-  "ndjson_records": 7473,
+  "ndjson_bytes": 7889523,
+  "ndjson_files": 47,
+  "ndjson_records": 8737,
   "object_storage_configured": false,
   "record_threshold": 750000
 }
