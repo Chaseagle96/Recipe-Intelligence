@@ -9,7 +9,13 @@
   "candidate_domains_quarantined": 2,
   "candidate_domains_rejected": 0,
   "candidate_domains_suspended": 0,
+  "catalog_net_change": 0,
+  "catalog_sync": [],
+  "catalog_sync_generated_at": "2026-12-06T20:07:59.839023+00:00",
   "catalog_url_count": 4134,
+  "catalog_urls_added_after_promotion": 0,
+  "catalog_urls_coalesced": 0,
+  "catalog_urls_rewritten": 0,
   "effective_source_count": 14,
   "evaluations": [
     {
@@ -25,7 +31,7 @@
       "novelty_ratio": 1.0,
       "pages_fetched": 9,
       "pages_sampled": 10,
-      "production_activation": "effective allowlist immediately; URL catalog expansion on the next vertical daily/deep discovery run",
+      "production_activation": "effective allowlist immediately; persistent URL catalog synchronized after successful source expansion",
       "qualifying_vertical_recipe_count": 11,
       "quality_components": {
         "crawl_stability": 90.0,
@@ -68,7 +74,7 @@
       "novelty_ratio": 1.0,
       "pages_fetched": 10,
       "pages_sampled": 10,
-      "production_activation": "effective allowlist immediately; URL catalog expansion on the next vertical daily/deep discovery run",
+      "production_activation": "effective allowlist immediately; persistent URL catalog synchronized after successful source expansion",
       "qualifying_vertical_recipe_count": 16,
       "quality_components": {
         "crawl_stability": 100.0,
