@@ -228,8 +228,8 @@
   "authority": {
     "authoritative": false,
     "authority_contract_version": 2,
-    "catalog_sync_generated_at": null,
-    "invalidated_at": "2026-12-06T19:53:26.735473+00:00",
+    "catalog_sync_generated_at": "2026-12-06T20:07:59.839023+00:00",
+    "invalidated_at": "2026-12-06T20:22:19.388406+00:00",
     "last_ranking_generated_at": "2026-12-06T19:22:23.615139+00:00",
     "reason": "source_or_catalog_generation_advanced",
     "source_expansion_generated_at": "2026-12-06T19:32:01.258013+00:00",
