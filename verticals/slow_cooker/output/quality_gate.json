@@ -10,8 +10,8 @@
     "current_ranked_recipes": 974,
     "dom_structure_breaks": 0,
     "dom_structure_changes": 0,
-    "dom_structure_variances": 0,
-    "extract_success_rate": 0.9191919191919192,
+    "dom_structure_variances": 1,
+    "extract_success_rate": 0.9292929292929293,
     "model_identity_changed": false,
     "previous_deduplicated_count": 0,
     "previous_model_semver": "5.2.0",
@@ -49,5 +49,7 @@
     "top50_overlap_fail_below": 0.35,
     "top50_overlap_warn_below": 0.5
   },
-  "warnings": []
+  "warnings": [
+    "tolerated layout variance on 1 crawl targets with recipe extraction preserved"
+  ]
 }
