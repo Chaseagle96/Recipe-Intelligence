@@ -1,6 +1,5 @@
 {
-  "catalog_sync_generated_at": "2026-12-08T00:11:08.815174+00:00",
-  "generated_at": "2026-12-07T23:53:39.708868+00:00",
+  "generated_at": "2026-12-08T21:59:07.330018+00:00",
   "mode": "daily",
   "source_gate_version": 2,
   "verticals": {
@@ -8,92 +7,14 @@
       "auto_source_count": 5,
       "candidate_domains_active": 5,
       "candidate_domains_degraded": 0,
-      "candidate_domains_discovered": 1079,
+      "candidate_domains_discovered": 1096,
       "candidate_domains_evaluated": 2,
       "candidate_domains_new": 0,
       "candidate_domains_promoted": 0,
       "candidate_domains_quarantined": 2,
       "candidate_domains_rejected": 0,
       "candidate_domains_suspended": 0,
-      "catalog_net_change": 0,
-      "catalog_sync": [
-        {
-          "discovered_urls": 0,
-          "discovery_errors": [
-            "https://forktospoon.com/sitemap_index.xml:HTTPError",
-            "https://forktospoon.com/method/air-fryer/:HTTPError",
-            "https://forktospoon.com/air-fryer-parmesan-kale-chips/:HTTPError",
-            "https://forktospoon.com/do-air-fryers-use-radiation/:HTTPError",
-            "https://forktospoon.com/air-fryer-cranberry-orange-nut-bread/:HTTPError",
-            "https://forktospoon.com/what-to-put-under-your-air-fryer/:HTTPError"
-          ],
-          "elapsed_seconds": 0.2,
-          "new_urls": 0,
-          "robots_status": "ok",
-          "sitemap_docs": 1,
-          "source": "forktospoon.com",
-          "status": "degraded"
-        },
-        {
-          "discovered_urls": 431,
-          "discovery_errors": [],
-          "elapsed_seconds": 4.8,
-          "new_urls": 0,
-          "robots_status": "ok",
-          "sitemap_docs": 7,
-          "source": "kelvinskitchen.com",
-          "status": "ok"
-        },
-        {
-          "discovered_urls": 0,
-          "discovery_errors": [
-            "https://temeculablogs.com/sitemap_index.xml:HTTPError",
-            "https://temeculablogs.com/air-fryer-chicken-and-vegetables/:HTTPError",
-            "https://temeculablogs.com/frozen-burrito-in-air-fryer/:HTTPError",
-            "https://temeculablogs.com/frozen-chicken-tenderloins-in-air-fryer/:HTTPError",
-            "https://temeculablogs.com/air-fryer-shrimp-no-breading/:HTTPError",
-            "https://temeculablogs.com/air-fryer-zucchini-fries/:HTTPError"
-          ],
-          "elapsed_seconds": 0.17,
-          "new_urls": 0,
-          "robots_status": "ok",
-          "sitemap_docs": 1,
-          "source": "temeculablogs.com",
-          "status": "degraded"
-        },
-        {
-          "discovered_urls": 0,
-          "discovery_errors": [
-            "https://thestayathomechef.com/sitemap_index.xml:HTTPError",
-            "https://thestayathomechef.com/air-fryer-chicken-recipes/:HTTPError",
-            "https://thestayathomechef.com/air-fryer-steak/:HTTPError",
-            "https://thestayathomechef.com/lemon-garlic-air-fryer-salmon-bites/:HTTPError",
-            "https://thestayathomechef.com/air-fryer-steak-bites-and-potatoes/:HTTPError",
-            "https://thestayathomechef.com/air-fryer-fish/:HTTPError"
-          ],
-          "elapsed_seconds": 0.19,
-          "new_urls": 0,
-          "robots_status": "ok",
-          "sitemap_docs": 1,
-          "source": "thestayathomechef.com",
-          "status": "degraded"
-        },
-        {
-          "discovered_urls": 293,
-          "discovery_errors": [],
-          "elapsed_seconds": 6.73,
-          "new_urls": 0,
-          "robots_status": "ok",
-          "sitemap_docs": 9,
-          "source": "theyummybowl.com",
-          "status": "ok"
-        }
-      ],
-      "catalog_sync_generated_at": "2026-12-07T23:55:32.152204+00:00",
       "catalog_url_count": 7776,
-      "catalog_urls_added_after_promotion": 0,
-      "catalog_urls_coalesced": 0,
-      "catalog_urls_rewritten": 0,
       "effective_source_count": 56,
       "evaluations": [
         {
@@ -155,7 +76,7 @@
           ]
         }
       ],
-      "generated_at": "2026-12-07T23:53:39.708868+00:00",
+      "generated_at": "2026-12-08T21:59:07.330018+00:00",
       "manual_source_count": 51,
       "median_source_quality_score": 42.675,
       "pinned_source_warnings": 0,
@@ -185,65 +106,16 @@
       "auto_source_count": 0,
       "candidate_domains_active": 1,
       "candidate_domains_degraded": 0,
-      "candidate_domains_discovered": 1139,
-      "candidate_domains_evaluated": 2,
+      "candidate_domains_discovered": 1161,
+      "candidate_domains_evaluated": 1,
       "candidate_domains_new": 0,
-      "candidate_domains_promoted": 1,
+      "candidate_domains_promoted": 0,
       "candidate_domains_quarantined": 1,
       "candidate_domains_rejected": 0,
       "candidate_domains_suspended": 0,
-      "catalog_net_change": 0,
-      "catalog_sync": [],
-      "catalog_sync_generated_at": "2026-12-08T00:11:08.815174+00:00",
       "catalog_url_count": 4134,
-      "catalog_urls_added_after_promotion": 0,
-      "catalog_urls_coalesced": 0,
-      "catalog_urls_rewritten": 0,
       "effective_source_count": 14,
       "evaluations": [
-        {
-          "domain": "theyummybowl.com",
-          "editorial_provenance_ratio": 1.0,
-          "external_canonical_ratio": 0.0,
-          "extraction_success_rate": 1.0,
-          "fetch_success_rate": 1.0,
-          "field_completeness": 0.8333333333333334,
-          "freshness_score": 52.0,
-          "hard_failures": [],
-          "mean_rating_evidence_confidence": 0.65,
-          "novelty_ratio": 1.0,
-          "pages_fetched": 8,
-          "pages_sampled": 8,
-          "production_activation": "effective allowlist immediately; persistent URL catalog synchronized after successful source expansion",
-          "qualifying_vertical_recipe_count": 29,
-          "quality_components": {
-            "crawl_stability": 100.0,
-            "editorial_provenance": 100.0,
-            "extraction_reliability": 82.708,
-            "freshness": 52.0,
-            "general_quality": 100.0,
-            "rating_integrity": 100.0,
-            "unique_contribution": 100.0,
-            "vertical_relevance": 100.0
-          },
-          "quality_score": 94.142,
-          "ranking_evidence_coverage_ratio": 0.8,
-          "ranking_evidence_pages": 4,
-          "ranking_row_yield": 0.8,
-          "rating_conflict_ratio": 0.0,
-          "rating_coverage_ratio": 0.8,
-          "recipe_structure_rate": 0.625,
-          "recipes_extracted": 4,
-          "recipes_recognized": 5,
-          "robots_status": "ok",
-          "sample_recipe_yield": 0.625,
-          "substantive_recipe_ratio": 1.0,
-          "suspicious_uniform_rating_evidence": false,
-          "temporary_failures": [],
-          "trap_url_ratio": 0.0,
-          "vertical_relevance_ratio": 1.0,
-          "within_source_duplicate_ratio": 0.0
-        },
         {
           "domain": "amigokitchen.com",
           "hard_failures": [],
@@ -257,11 +129,11 @@
           ]
         }
       ],
-      "generated_at": "2026-12-07T23:53:39.708868+00:00",
+      "generated_at": "2026-12-08T21:59:07.330018+00:00",
       "manual_source_count": 14,
-      "median_source_quality_score": 47.071,
+      "median_source_quality_score": 0.0,
       "pinned_source_warnings": 0,
-      "promotion_rate": 0.5,
+      "promotion_rate": 0.0,
       "provider_status": [
         {
           "provider": "brave_search",
@@ -278,8 +150,8 @@
           "status": "ok"
         }
       ],
-      "qualification_extraction_success_rate": 0.625,
-      "qualification_pages_fetched": 8,
+      "qualification_extraction_success_rate": 0.0,
+      "qualification_pages_fetched": 0,
       "source_gate_version": 2,
       "vertical": "slow_cooker"
     }
