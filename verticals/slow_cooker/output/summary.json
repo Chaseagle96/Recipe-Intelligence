@@ -298,7 +298,7 @@
       "thepioneerwoman.com",
       "wellplated.com"
     ],
-    "full_catalog_baseline": true,
+    "full_catalog_baseline": false,
     "generation_fingerprint_sha256": "6bfca018d6a239d11f9d1d7fa745bc3838417a368b2c794db90ca4e736cc86d4",
     "input_fingerprint_sha256": "a70540e421fc963730b2473c3a6dae06c9d706831fe2ee57316e5f729d5563ec",
     "leaderboard_fingerprint_sha256": "dad8ede0869e5a20310c714bdecb1a32ce19e6bb9f5756b9fb527fcbdf80b66e",
