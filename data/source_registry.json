@@ -12357,6 +12357,98 @@
       },
       "timestamp": "2026-12-08T21:59:07.330018+00:00",
       "vertical": "air_fryer"
+    },
+    {
+      "domain": "thelittlekitchen.net",
+      "event": "SOURCE_QUARANTINED",
+      "metrics": {
+        "domain": "thelittlekitchen.net",
+        "editorial_provenance_ratio": 1.0,
+        "external_canonical_ratio": 0.0,
+        "extraction_success_rate": null,
+        "fetch_success_rate": 1.0,
+        "field_completeness": 0.6666666666666666,
+        "freshness_score": 40.0,
+        "hard_failures": [],
+        "mean_rating_evidence_confidence": null,
+        "novelty_ratio": 1.0,
+        "pages_fetched": 1,
+        "pages_sampled": 1,
+        "qualifying_vertical_recipe_count": 1,
+        "quality_components": {
+          "crawl_stability": 100.0,
+          "editorial_provenance": 100.0,
+          "extraction_reliability": 90.0,
+          "freshness": 40.0,
+          "general_quality": 100.0,
+          "rating_integrity": 70.0,
+          "unique_contribution": 100.0,
+          "vertical_relevance": 66.75
+        },
+        "quality_score": 85.35,
+        "ranking_evidence_coverage_ratio": 0.0,
+        "ranking_evidence_pages": 0,
+        "ranking_row_yield": 0.0,
+        "rating_conflict_ratio": 0.0,
+        "rating_coverage_ratio": 0.0,
+        "recipe_structure_rate": 1.0,
+        "recipes_extracted": 0,
+        "recipes_recognized": 1,
+        "robots_status": "ok",
+        "sample_recipe_yield": 1.0,
+        "substantive_recipe_ratio": 1.0,
+        "suspicious_uniform_rating_evidence": false,
+        "temporary_failures": [
+          "insufficient_sample",
+          "insufficient_fetches",
+          "insufficient_vertical_recipe_body"
+        ],
+        "trap_url_ratio": 0.0,
+        "vertical_relevance_ratio": 1.0,
+        "within_source_duplicate_ratio": 0.0
+      },
+      "new_state": "QUARANTINED",
+      "previous_state": "QUARANTINED",
+      "reason": "qualification incomplete: insufficient_sample, insufficient_fetches, insufficient_vertical_recipe_body",
+      "source_gate_version": 2,
+      "thresholds": {
+        "deep_fast_track_min_pages": 10,
+        "deep_fast_track_score": 88.0,
+        "promotion_min_qualifying_attempts": 2,
+        "qualification_score": 74.0,
+        "source_gate_version": 2
+      },
+      "timestamp": "2026-12-10T00:58:23.582311+00:00",
+      "vertical": "air_fryer"
+    },
+    {
+      "domain": "amigokitchen.com",
+      "event": "SOURCE_QUARANTINED",
+      "metrics": {
+        "domain": "amigokitchen.com",
+        "hard_failures": [],
+        "pages_fetched": 0,
+        "pages_sampled": 0,
+        "qualifying_vertical_recipe_count": 0,
+        "quality_score": 0.0,
+        "robots_status": "unreachable:SSLError",
+        "temporary_failures": [
+          "robots_unavailable"
+        ]
+      },
+      "new_state": "QUARANTINED",
+      "previous_state": "QUARANTINED",
+      "reason": "qualification incomplete: robots_unavailable",
+      "source_gate_version": 2,
+      "thresholds": {
+        "deep_fast_track_min_pages": 10,
+        "deep_fast_track_score": 88.0,
+        "promotion_min_qualifying_attempts": 2,
+        "qualification_score": 74.0,
+        "source_gate_version": 2
+      },
+      "timestamp": "2026-12-10T00:58:23.582311+00:00",
+      "vertical": "air_fryer"
     }
   ],
   "candidates": {
@@ -12380,7 +12472,7 @@
           "https://www.365daysofcrockpot.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -12391,7 +12483,7 @@
       ],
       "domain": "365daysofcrockpot.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T18:50:20.030110+00:00",
       "last_qualification_metrics": {
         "domain": "365daysofcrockpot.com",
@@ -12464,7 +12556,7 @@
           "https://addtoany.com/sitemap.xml"
         ]
       },
-      "discovery_count": 6,
+      "discovery_count": 7,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-12-05T16:16:50.024030+00:00",
@@ -12475,7 +12567,7 @@
       ],
       "domain": "addtoany.com",
       "first_discovered_at": "2026-12-05T16:16:50.024030+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "addtoany.com",
@@ -12546,7 +12638,7 @@
       "consecutive_healthy_runs": 0,
       "consecutive_qualifying_attempts": 0,
       "crawl_config": {},
-      "discovery_count": 9,
+      "discovery_count": 10,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-10-18T16:18:07.490450+00:00",
@@ -12557,8 +12649,8 @@
       ],
       "domain": "amigokitchen.com",
       "first_discovered_at": "2026-10-18T16:18:07.490450+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
-      "last_evaluated_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
+      "last_evaluated_at": "2026-12-10T00:58:23.582311+00:00",
       "last_qualification_metrics": {
         "domain": "amigokitchen.com",
         "hard_failures": [],
@@ -12574,12 +12666,12 @@
       "origin": "discovered",
       "pinned": false,
       "promotion_eligible": false,
-      "qualification_attempts": 9,
+      "qualification_attempts": 10,
       "quality_score": 0.0,
       "rediscovery_blocked": false,
       "status": "QUARANTINED",
       "status_reason": "qualification incomplete: robots_unavailable",
-      "updated_at": "2026-12-08T21:59:07.330018+00:00",
+      "updated_at": "2026-12-10T00:58:23.582311+00:00",
       "vertical": "air_fryer"
     },
     "amzlink.to": {
@@ -12724,7 +12816,7 @@
           "https://api.whatsapp.com/sitemap.xml"
         ]
       },
-      "discovery_count": 6,
+      "discovery_count": 7,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-12-05T16:16:50.024030+00:00",
@@ -12735,7 +12827,7 @@
       ],
       "domain": "api.whatsapp.com",
       "first_discovered_at": "2026-12-05T16:16:50.024030+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "api.whatsapp.com",
@@ -12899,7 +12991,7 @@
           "https://www.crock-pot.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -12910,7 +13002,7 @@
       ],
       "domain": "crock-pot.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "crock-pot.com",
@@ -12990,7 +13082,7 @@
           "https://eatingonadime.com/sitemap.xml"
         ]
       },
-      "discovery_count": 9,
+      "discovery_count": 10,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-10-18T16:18:07.490450+00:00",
@@ -13001,7 +13093,7 @@
       ],
       "domain": "eatingonadime.com",
       "first_discovered_at": "2026-10-18T16:18:07.490450+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "eatingonadime.com",
@@ -13088,7 +13180,7 @@
           "https://www.eatwell101.com/post.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13105,7 +13197,7 @@
       ],
       "domain": "eatwell101.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "eatwell101.com",
@@ -13191,7 +13283,7 @@
           "https://www.epicurious.com/feed/rss"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13202,7 +13294,7 @@
       ],
       "domain": "epicurious.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T18:50:20.030110+00:00",
       "last_qualification_metrics": {
         "domain": "epicurious.com",
@@ -13286,7 +13378,7 @@
           "https://forktospoon.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13303,7 +13395,7 @@
       ],
       "domain": "forktospoon.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-08-19T08:48:22.552952+00:00",
       "last_qualification_metrics": {
         "domain": "forktospoon.com",
@@ -13436,7 +13528,7 @@
           "https://kelvinskitchen.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13453,7 +13545,7 @@
       ],
       "domain": "kelvinskitchen.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-08-19T08:48:22.552952+00:00",
       "last_qualification_metrics": {
         "domain": "kelvinskitchen.com",
@@ -13523,7 +13615,7 @@
           "https://www.marthastewart.com/google-news-sitemap.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13534,7 +13626,7 @@
       ],
       "domain": "marthastewart.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-05T16:16:50.024030+00:00",
       "last_qualification_metrics": {
         "domain": "marthastewart.com",
@@ -13678,7 +13770,7 @@
           "http://slowcookergourmet.net/sitemap19.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13689,7 +13781,7 @@
       ],
       "domain": "slowcookergourmet.net",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-06T18:47:09.668844+00:00",
       "last_qualification_metrics": {
         "domain": "slowcookergourmet.net",
@@ -13776,7 +13868,7 @@
           "https://temeculablogs.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13793,7 +13885,7 @@
       ],
       "domain": "temeculablogs.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-08-19T06:26:48.638461+00:00",
       "last_qualification_metrics": {
         "domain": "temeculablogs.com",
@@ -13864,7 +13956,7 @@
           "https://thelittlekitchen.net/sitemap.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13875,8 +13967,8 @@
       ],
       "domain": "thelittlekitchen.net",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
-      "last_evaluated_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
+      "last_evaluated_at": "2026-12-10T00:58:23.582311+00:00",
       "last_qualification_metrics": {
         "domain": "thelittlekitchen.net",
         "editorial_provenance_ratio": 1.0,
@@ -13926,14 +14018,14 @@
       "origin": "discovered",
       "pinned": false,
       "promotion_eligible": false,
-      "qualification_attempts": 7,
+      "qualification_attempts": 8,
       "quality_score": 85.35,
       "rediscovery_blocked": false,
       "rejection_cooldown_until": "2026-11-17T16:18:07.490450+00:00",
       "rejection_reason": "hard source gate failed: low_recipe_structure_yield, low_vertical_relevance, thin_recipe_content",
       "status": "QUARANTINED",
       "status_reason": "qualification incomplete: insufficient_sample, insufficient_fetches, insufficient_vertical_recipe_body",
-      "updated_at": "2026-12-08T21:59:07.330018+00:00",
+      "updated_at": "2026-12-10T00:58:23.582311+00:00",
       "vertical": "air_fryer"
     },
     "themagicalslowcooker.com": {
@@ -13950,7 +14042,7 @@
           "https://www.themagicalslowcooker.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 75,
+      "discovery_count": 76,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -13961,7 +14053,7 @@
       ],
       "domain": "themagicalslowcooker.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-12-06T18:47:09.668844+00:00",
       "last_qualification_metrics": {
         "domain": "themagicalslowcooker.com",
@@ -14048,7 +14140,7 @@
           "https://thestayathomechef.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -14065,7 +14157,7 @@
       ],
       "domain": "thestayathomechef.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-08-19T10:40:38.207970+00:00",
       "last_qualification_metrics": {
         "domain": "thestayathomechef.com",
@@ -14144,7 +14236,7 @@
           "https://theyummybowl.com/sitemap_index.xml"
         ]
       },
-      "discovery_count": 86,
+      "discovery_count": 87,
       "discovery_evidence": [
         {
           "first_seen_at": "2026-08-19T06:26:48.638461+00:00",
@@ -14161,7 +14253,7 @@
       ],
       "domain": "theyummybowl.com",
       "first_discovered_at": "2026-08-19T06:26:48.638461+00:00",
-      "last_discovered_at": "2026-12-08T21:59:07.330018+00:00",
+      "last_discovered_at": "2026-12-10T00:58:23.582311+00:00",
       "last_evaluated_at": "2026-08-19T10:40:38.207970+00:00",
       "last_qualification_metrics": {
         "domain": "theyummybowl.com",
