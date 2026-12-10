@@ -1,3 +1,5 @@
 timestamp,severity,type,recipe_id,title,source,url,detail
-2026-12-10T03:27:44.068273+00:00,medium,fetch_error,,,wellplated.com,https://www.wellplated.com/wp-login.php?loginSocial=google&redirect=https%3A%2F%2Fwww.wellplated.com%2Fcategory%2Frecipes-by-type%2Fslow-cooker%2F,403
-2026-12-10T03:27:44.068273+00:00,medium,rating_change_point,7e2968a4b8d953a31f407c48,Slow Cooker Chicken Thighs,thepioneerwoman.com,https://www.thepioneerwoman.com/food-cooking/recipes/a63435123/slow-cooker-chicken-thighs-recipe/,recent-vs-prior mean shift +0.133
+2026-12-10T23:18:14.378994+00:00,medium,fetch_error,,,cookingclassy.com,https://www.cookingclassy.com/recipes/slow-cooker/,403
+2026-12-10T23:18:14.378994+00:00,medium,rating_change_point,7e2968a4b8d953a31f407c48,Slow Cooker Chicken Thighs,thepioneerwoman.com,https://www.thepioneerwoman.com/food-cooking/recipes/a63435123/slow-cooker-chicken-thighs-recipe/,recent-vs-prior mean shift +0.133
+2026-12-10T23:18:14.378994+00:00,medium,publisher_dom_variance_tolerated,,,,,dom_structure_variances=3 threshold=0 above
+2026-12-10T23:18:14.378994+00:00,medium,publisher_schema_variance_tolerated,,,,,schema_structure_variances=2 threshold=0 above

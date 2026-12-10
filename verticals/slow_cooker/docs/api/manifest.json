@@ -23,9 +23,9 @@
       "wellplated.com"
     ],
     "full_catalog_baseline": false,
-    "generation_fingerprint_sha256": "90a1afd7da75ed59f3de2fc26961e3708702b7ad519867105cd38289611bf82a",
+    "generation_fingerprint_sha256": "2087051791d79fae7c89ef022ae9beeddc6ced1d8cb2ecae08e7a46f16c457ec",
     "input_fingerprint_sha256": "d9421461d4ce35304c556696cedf30706a340e3b2bbab15d4a92a33cc9e64be9",
-    "leaderboard_fingerprint_sha256": "d8a2463df4933d3672411e932489eb4d60581e54bcda5dfbbe6dc17d75c2106e",
+    "leaderboard_fingerprint_sha256": "2dfa7201243bbe68fd028c90dbd4c7d96ba9ebc3202123c68abad2ce59da142f",
     "leaderboard_sources": [
       "cookingclassy.com",
       "delish.com",
@@ -44,8 +44,8 @@
     ],
     "model_semver": "5.2.0",
     "model_version": 5,
-    "ranked_recipe_count": 975,
-    "ranking_generated_at": "2026-12-10T03:27:44.068273+00:00",
+    "ranked_recipe_count": 977,
+    "ranking_generated_at": "2026-12-10T23:18:14.378994+00:00",
     "ranking_mode": "hourly",
     "raw_catalog_url_count": 4143,
     "source_expansion_generated_at": "2026-12-10T00:58:23.582311+00:00",
@@ -111,14 +111,19 @@
       "count": 100,
       "index": 10,
       "path": "corpus/0010.json"
+    },
+    {
+      "count": 2,
+      "index": 11,
+      "path": "corpus/0011.json"
     }
   ],
-  "corpus_recipe_count": 1000,
+  "corpus_recipe_count": 1002,
   "corpus_status_counts": {
-    "discover": 975,
+    "discover": 977,
     "explore": 25
   },
-  "generated_at": "2026-12-10T03:27:44.068273+00:00",
+  "generated_at": "2026-12-10T23:18:14.378994+00:00",
   "page_size": 100,
   "pages": [
     {
@@ -167,15 +172,15 @@
       "path": "recipes/0009.json"
     },
     {
-      "count": 75,
+      "count": 77,
       "index": 10,
       "path": "recipes/0010.json"
     }
   ],
-  "ranked_recipe_count": 975,
+  "ranked_recipe_count": 977,
   "ranked_serving_available": true,
   "ranked_serving_status": "authoritative",
-  "recipe_count": 975,
+  "recipe_count": 977,
   "schema_version": 1,
   "vertical": {
     "id": "slow_cooker",
