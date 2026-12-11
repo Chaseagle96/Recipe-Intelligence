@@ -1,9 +1,9 @@
 {
   "authoritative": true,
   "authority_contract_version": 2,
-  "catalog_fingerprint_sha256": "5cc7facba9880e2f45180e2d0db339a2da48c165cd8492bef43fc27b4dd23318",
+  "catalog_fingerprint_sha256": "d9e5e6bcfc144c294e3d9bdcd5932e0f768506edb18820b1e50023a91e9eaaa5",
   "catalog_sync_generated_at": "2026-12-10T01:00:49.861901+00:00",
-  "effective_catalog_url_count": 1441,
+  "effective_catalog_url_count": 1450,
   "effective_source_count": 14,
   "effective_sources": [
     "cookingclassy.com",
@@ -21,10 +21,10 @@
     "thepioneerwoman.com",
     "wellplated.com"
   ],
-  "full_catalog_baseline": false,
-  "generation_fingerprint_sha256": "2087051791d79fae7c89ef022ae9beeddc6ced1d8cb2ecae08e7a46f16c457ec",
-  "input_fingerprint_sha256": "d9421461d4ce35304c556696cedf30706a340e3b2bbab15d4a92a33cc9e64be9",
-  "leaderboard_fingerprint_sha256": "2dfa7201243bbe68fd028c90dbd4c7d96ba9ebc3202123c68abad2ce59da142f",
+  "full_catalog_baseline": true,
+  "generation_fingerprint_sha256": "cb3e60356806e7b15eef5ba0e45de8204b917214dd6d7ee8ead6cb0b024649dc",
+  "input_fingerprint_sha256": "d513f42a1747c50ea5b145127e4b94bdac2278b819a22ab21e9d0d0a1e35b5b3",
+  "leaderboard_fingerprint_sha256": "537ec42f7b2eaf41b0f9b5fcf5e213b81db89198d978e55a36d2f4d9c7bacb9d",
   "leaderboard_sources": [
     "cookingclassy.com",
     "delish.com",
@@ -43,14 +43,14 @@
   ],
   "model_semver": "5.2.0",
   "model_version": 5,
-  "ranked_recipe_count": 977,
-  "ranking_generated_at": "2026-12-10T23:18:14.378994+00:00",
-  "ranking_mode": "hourly",
-  "raw_catalog_url_count": 4143,
+  "ranked_recipe_count": 978,
+  "ranking_generated_at": "2026-12-11T02:32:01.708190+00:00",
+  "ranking_mode": "daily",
+  "raw_catalog_url_count": 4152,
   "source_expansion_generated_at": "2026-12-10T00:58:23.582311+00:00",
   "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
   "source_gate_version": 2,
   "status": "authoritative",
-  "targets_this_run": 100,
+  "targets_this_run": 1450,
   "vertical": "slow_cooker"
 }
