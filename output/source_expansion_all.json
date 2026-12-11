@@ -1,5 +1,5 @@
 {
-  "catalog_sync_generated_at": "2026-12-11T03:39:15.323643+00:00",
+  "catalog_sync_generated_at": "2026-12-11T03:51:56.934442+00:00",
   "generated_at": "2026-12-11T03:37:54.004783+00:00",
   "mode": "daily",
   "source_gate_version": 2,
@@ -194,7 +194,13 @@
       "candidate_domains_quarantined": 1,
       "candidate_domains_rejected": 0,
       "candidate_domains_suspended": 0,
+      "catalog_net_change": 0,
+      "catalog_sync": [],
+      "catalog_sync_generated_at": "2026-12-11T03:51:56.934442+00:00",
       "catalog_url_count": 4152,
+      "catalog_urls_added_after_promotion": 0,
+      "catalog_urls_coalesced": 0,
+      "catalog_urls_rewritten": 0,
       "effective_source_count": 14,
       "evaluations": [
         {
