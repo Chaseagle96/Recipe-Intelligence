@@ -1,8 +1,8 @@
 {
   "failures": [],
   "metrics": {
-    "anomalies": 24,
-    "crawl_success_rate": 0.9841379310344828,
+    "anomalies": 60,
+    "crawl_success_rate": 0.9586206896551724,
     "crawl_targets": 1450,
     "current_deduplicated_count": 2,
     "current_model_semver": "5.2.0",
@@ -10,14 +10,14 @@
     "current_ranked_recipes": 978,
     "dom_structure_breaks": 0,
     "dom_structure_changes": 0,
-    "dom_structure_variances": 4,
-    "extract_success_rate": 0.8135949544498949,
+    "dom_structure_variances": 0,
+    "extract_success_rate": 0.7892086330935252,
     "model_identity_changed": false,
-    "previous_deduplicated_count": 1,
+    "previous_deduplicated_count": 2,
     "previous_model_semver": "5.2.0",
     "previous_model_version": 5,
-    "previous_ranked_recipes": 977,
-    "ranked_recipe_retention": 1.0010235414534288,
+    "previous_ranked_recipes": 978,
+    "ranked_recipe_retention": 1.0,
     "ranking_eligible_rate": 0.9741035856573705,
     "sources_stale_24h": 0,
     "top50_overlap_previous": 1.0
@@ -50,7 +50,7 @@
     "top50_overlap_warn_below": 0.5
   },
   "warnings": [
-    "extraction success rate is degraded at 81.4%",
-    "tolerated layout variance on 4 crawl targets with recipe extraction preserved"
+    "extraction success rate is degraded at 78.9%",
+    "anomaly volume is elevated at 60; review operational diagnostics"
   ]
 }
