@@ -2,20 +2,14 @@
   "auto_source_count": 0,
   "candidate_domains_active": 1,
   "candidate_domains_degraded": 0,
-  "candidate_domains_discovered": 1183,
+  "candidate_domains_discovered": 1205,
   "candidate_domains_evaluated": 1,
   "candidate_domains_new": 0,
   "candidate_domains_promoted": 0,
   "candidate_domains_quarantined": 1,
   "candidate_domains_rejected": 0,
   "candidate_domains_suspended": 0,
-  "catalog_net_change": 0,
-  "catalog_sync": [],
-  "catalog_sync_generated_at": "2026-12-10T01:00:49.861901+00:00",
-  "catalog_url_count": 4143,
-  "catalog_urls_added_after_promotion": 0,
-  "catalog_urls_coalesced": 0,
-  "catalog_urls_rewritten": 0,
+  "catalog_url_count": 4152,
   "effective_source_count": 14,
   "evaluations": [
     {
@@ -31,7 +25,7 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T00:58:23.582311+00:00",
+  "generated_at": "2026-12-11T03:37:54.004783+00:00",
   "manual_source_count": 14,
   "median_source_quality_score": 0.0,
   "pinned_source_warnings": 0,
@@ -47,7 +41,7 @@
     },
     {
       "hits": 6,
-      "pages_fetched": 12,
+      "pages_fetched": 10,
       "provider": "trusted_outbound_link",
       "status": "ok"
     }
