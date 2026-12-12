@@ -1,8 +1,8 @@
 {
   "authoritative": false,
   "authority_contract_version": 2,
-  "catalog_sync_generated_at": null,
-  "invalidated_at": "2026-12-12T03:30:26.769644+00:00",
+  "catalog_sync_generated_at": "2026-12-12T03:46:10.472559+00:00",
+  "invalidated_at": "2026-12-12T04:12:30.650076+00:00",
   "last_ranking_generated_at": "2026-12-12T02:23:39.589782+00:00",
   "reason": "source_or_catalog_generation_advanced",
   "source_expansion_generated_at": "2026-12-12T03:29:08.953562+00:00",
