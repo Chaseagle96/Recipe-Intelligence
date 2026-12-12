@@ -1,8 +1,8 @@
 {
   "failures": [],
   "metrics": {
-    "anomalies": 22,
-    "crawl_success_rate": 0.9848484848484849,
+    "anomalies": 24,
+    "crawl_success_rate": 0.9834710743801653,
     "crawl_targets": 1452,
     "current_deduplicated_count": 2,
     "current_model_semver": "5.2.0",
@@ -10,8 +10,8 @@
     "current_ranked_recipes": 978,
     "dom_structure_breaks": 0,
     "dom_structure_changes": 0,
-    "dom_structure_variances": 1,
-    "extract_success_rate": 0.8146853146853147,
+    "dom_structure_variances": 0,
+    "extract_success_rate": 0.7850140056022409,
     "model_identity_changed": false,
     "previous_deduplicated_count": 2,
     "previous_model_semver": "5.2.0",
@@ -50,7 +50,6 @@
     "top50_overlap_warn_below": 0.5
   },
   "warnings": [
-    "extraction success rate is degraded at 81.5%",
-    "tolerated layout variance on 1 crawl targets with recipe extraction preserved"
+    "extraction success rate is degraded at 78.5%"
   ]
 }
