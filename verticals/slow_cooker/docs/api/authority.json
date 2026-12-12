@@ -1,9 +1,9 @@
 {
   "authoritative": true,
   "authority_contract_version": 2,
-  "catalog_fingerprint_sha256": "d9e5e6bcfc144c294e3d9bdcd5932e0f768506edb18820b1e50023a91e9eaaa5",
+  "catalog_fingerprint_sha256": "944ab759cc59e367bf96a0ccf639b6c79b971ab0ac1a9580eb5133e8e028c9d0",
   "catalog_sync_generated_at": "2026-12-11T03:51:56.934442+00:00",
-  "effective_catalog_url_count": 1450,
+  "effective_catalog_url_count": 1452,
   "effective_source_count": 14,
   "effective_sources": [
     "cookingclassy.com",
@@ -21,10 +21,10 @@
     "thepioneerwoman.com",
     "wellplated.com"
   ],
-  "full_catalog_baseline": false,
-  "generation_fingerprint_sha256": "764377898881091aa80c1e500da8693dfa30ed0e1d0c6b039fff3bfdcc010031",
-  "input_fingerprint_sha256": "d513f42a1747c50ea5b145127e4b94bdac2278b819a22ab21e9d0d0a1e35b5b3",
-  "leaderboard_fingerprint_sha256": "88c52589dd7d66106d7ba8b2141b90f1f09024379406a5ce969799828c9516e8",
+  "full_catalog_baseline": true,
+  "generation_fingerprint_sha256": "95ed17793793e199da83f6cd50bf3062126dffd56f512f47d467098d0232657d",
+  "input_fingerprint_sha256": "ebfd75035b445f6a4e5eea039e23b35aedc0c12bc7aaeddb9f7d3e8954a76ce9",
+  "leaderboard_fingerprint_sha256": "86cfacad376d94cc4ee9466569914511ce33033206f456bb8da8ac60b7021e88",
   "leaderboard_sources": [
     "cookingclassy.com",
     "delish.com",
@@ -44,13 +44,13 @@
   "model_semver": "5.2.0",
   "model_version": 5,
   "ranked_recipe_count": 978,
-  "ranking_generated_at": "2026-12-11T15:33:06.808217+00:00",
-  "ranking_mode": "hourly",
-  "raw_catalog_url_count": 4152,
+  "ranking_generated_at": "2026-12-12T02:23:39.589782+00:00",
+  "ranking_mode": "daily",
+  "raw_catalog_url_count": 4154,
   "source_expansion_generated_at": "2026-12-11T03:37:54.004783+00:00",
   "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
   "source_gate_version": 2,
   "status": "authoritative",
-  "targets_this_run": 100,
+  "targets_this_run": 1452,
   "vertical": "slow_cooker"
 }
