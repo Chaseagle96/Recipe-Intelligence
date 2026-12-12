@@ -1,9 +1,9 @@
 {
   "failures": [],
   "metrics": {
-    "anomalies": 24,
-    "crawl_success_rate": 0.9834710743801653,
-    "crawl_targets": 1452,
+    "anomalies": 8,
+    "crawl_success_rate": 0.84,
+    "crawl_targets": 100,
     "current_deduplicated_count": 2,
     "current_model_semver": "5.2.0",
     "current_model_version": 5,
@@ -11,7 +11,7 @@
     "dom_structure_breaks": 0,
     "dom_structure_changes": 0,
     "dom_structure_variances": 0,
-    "extract_success_rate": 0.7850140056022409,
+    "extract_success_rate": 0.9047619047619048,
     "model_identity_changed": false,
     "previous_deduplicated_count": 2,
     "previous_model_semver": "5.2.0",
@@ -22,7 +22,7 @@
     "sources_stale_24h": 0,
     "top50_overlap_previous": 1.0
   },
-  "mode": "daily",
+  "mode": "hourly",
   "model_semver": "5.2.0",
   "model_version": 5,
   "passed": true,
@@ -50,6 +50,6 @@
     "top50_overlap_warn_below": 0.5
   },
   "warnings": [
-    "extraction success rate is degraded at 78.5%"
+    "crawl success rate is degraded at 84.0%"
   ]
 }

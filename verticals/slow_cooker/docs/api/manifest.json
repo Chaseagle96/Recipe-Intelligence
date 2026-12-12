@@ -22,10 +22,10 @@
       "thepioneerwoman.com",
       "wellplated.com"
     ],
-    "full_catalog_baseline": true,
-    "generation_fingerprint_sha256": "4c73e128a0e229000ed9ea5fdd686d654ec505ad66534eb03f9488a66ffc160c",
+    "full_catalog_baseline": false,
+    "generation_fingerprint_sha256": "96b7a12603f21575ed563e2821c5e41462d51f5b6cea62dbd566a5a3ca0a41c7",
     "input_fingerprint_sha256": "ebfd75035b445f6a4e5eea039e23b35aedc0c12bc7aaeddb9f7d3e8954a76ce9",
-    "leaderboard_fingerprint_sha256": "df9583b0d8de71d4286e8d99cdec3a3ec1c6fbe6e67f529c308b805b12de4efd",
+    "leaderboard_fingerprint_sha256": "ed2360db1a67144bb3b2ac2fcd857c45899bf4fd6909bf61ae167da5df4825ec",
     "leaderboard_sources": [
       "cookingclassy.com",
       "delish.com",
@@ -45,14 +45,14 @@
     "model_semver": "5.2.0",
     "model_version": 5,
     "ranked_recipe_count": 978,
-    "ranking_generated_at": "2026-12-12T04:13:27.604876+00:00",
-    "ranking_mode": "daily",
+    "ranking_generated_at": "2026-12-12T09:50:46.892240+00:00",
+    "ranking_mode": "hourly",
     "raw_catalog_url_count": 4154,
     "source_expansion_generated_at": "2026-12-12T03:29:08.953562+00:00",
     "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
     "source_gate_version": 2,
     "status": "authoritative",
-    "targets_this_run": 1452,
+    "targets_this_run": 90,
     "vertical": "slow_cooker"
   },
   "catalog_url_count": 4154,
@@ -123,7 +123,7 @@
     "discover": 978,
     "explore": 26
   },
-  "generated_at": "2026-12-12T04:13:27.604876+00:00",
+  "generated_at": "2026-12-12T09:50:46.892240+00:00",
   "page_size": 100,
   "pages": [
     {
