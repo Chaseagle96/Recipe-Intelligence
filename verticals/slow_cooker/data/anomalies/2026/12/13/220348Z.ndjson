@@ -1,0 +1,2 @@
+{"detail": "403", "recipe_id": "", "severity": "medium", "source": "cookingclassy.com", "timestamp": "2026-12-13T22:03:48.332462+00:00", "title": "", "type": "fetch_error", "url": "https://www.cookingclassy.com/recipes/slow-cooker/"}
+{"detail": "recent-vs-prior mean shift -0.100", "recipe_id": "5f08e92dab95ae4b2a30cde6", "severity": "medium", "source": "skinnytaste.com", "timestamp": "2026-12-13T22:03:48.332462+00:00", "title": "Slow Cooker Lemon Feta Drumsticks", "type": "rating_change_point", "url": "https://www.skinnytaste.com/slow-cooker-lemon-feta-chicken/"}

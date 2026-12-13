@@ -1,3 +1,3 @@
 timestamp,severity,type,recipe_id,title,source,url,detail
-2026-12-13T04:47:11.374577+00:00,medium,fetch_error,,,wellplated.com,https://www.wellplated.com/wp-login.php?loginSocial=google&redirect=https%3A%2F%2Fwww.wellplated.com%2Fcategory%2Frecipes-by-type%2Fslow-cooker%2F,403
-2026-12-13T04:47:11.374577+00:00,medium,rating_change_point,5f08e92dab95ae4b2a30cde6,Slow Cooker Lemon Feta Drumsticks,skinnytaste.com,https://www.skinnytaste.com/slow-cooker-lemon-feta-chicken/,recent-vs-prior mean shift -0.100
+2026-12-13T22:03:48.332462+00:00,medium,fetch_error,,,cookingclassy.com,https://www.cookingclassy.com/recipes/slow-cooker/,403
+2026-12-13T22:03:48.332462+00:00,medium,rating_change_point,5f08e92dab95ae4b2a30cde6,Slow Cooker Lemon Feta Drumsticks,skinnytaste.com,https://www.skinnytaste.com/slow-cooker-lemon-feta-chicken/,recent-vs-prior mean shift -0.100
