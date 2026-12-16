@@ -22,9 +22,9 @@
     "wellplated.com"
   ],
   "full_catalog_baseline": false,
-  "generation_fingerprint_sha256": "5172f41cdf010198c54926b9e22c7164e77efe9dcf8304c612bdd86c5e43460d",
+  "generation_fingerprint_sha256": "e026f1d78ddb4682a089c7ead58507c9df009ac11659a3557fe3958b571b63ae",
   "input_fingerprint_sha256": "ebfd75035b445f6a4e5eea039e23b35aedc0c12bc7aaeddb9f7d3e8954a76ce9",
-  "leaderboard_fingerprint_sha256": "38698d2a34b096ecff5c37ff9a44fe101f1a273699ea25f2dde2831ab98c1397",
+  "leaderboard_fingerprint_sha256": "dd2eee5fdc407d605d7514b023f3a949de6861fbfa4cb84bce64c98cf25f5d7a",
   "leaderboard_sources": [
     "cookingclassy.com",
     "delish.com",
@@ -43,14 +43,14 @@
   ],
   "model_semver": "5.2.0",
   "model_version": 5,
-  "ranked_recipe_count": 978,
-  "ranking_generated_at": "2026-12-15T14:17:10.654301+00:00",
-  "ranking_mode": "hourly",
+  "ranked_recipe_count": 979,
+  "ranking_generated_at": "2026-12-16T04:16:57.563585+00:00",
+  "ranking_mode": "daily",
   "raw_catalog_url_count": 4154,
   "source_expansion_generated_at": "2026-12-15T07:45:54.793896+00:00",
   "source_fingerprint_sha256": "728e776837ba27f802335738bdf44e67e61557313784936b00f4b6fcccd030a0",
   "source_gate_version": 2,
   "status": "authoritative",
-  "targets_this_run": 100,
+  "targets_this_run": 1414,
   "vertical": "slow_cooker"
 }

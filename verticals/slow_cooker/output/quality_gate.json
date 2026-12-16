@@ -1,28 +1,28 @@
 {
   "failures": [],
   "metrics": {
-    "anomalies": 1,
-    "crawl_success_rate": 0.99,
-    "crawl_targets": 100,
+    "anomalies": 23,
+    "crawl_success_rate": 0.9586776859504132,
+    "crawl_targets": 1452,
     "current_deduplicated_count": 2,
     "current_model_semver": "5.2.0",
     "current_model_version": 5,
-    "current_ranked_recipes": 978,
+    "current_ranked_recipes": 979,
     "dom_structure_breaks": 0,
     "dom_structure_changes": 0,
-    "dom_structure_variances": 0,
-    "extract_success_rate": 0.8888888888888888,
+    "dom_structure_variances": 7,
+    "extract_success_rate": 0.8103448275862069,
     "model_identity_changed": false,
     "previous_deduplicated_count": 2,
     "previous_model_semver": "5.2.0",
     "previous_model_version": 5,
     "previous_ranked_recipes": 978,
-    "ranked_recipe_retention": 1.0,
-    "ranking_eligible_rate": 0.9741035856573705,
+    "ranked_recipe_retention": 1.0010224948875255,
+    "ranking_eligible_rate": 0.9741293532338309,
     "sources_stale_24h": 0,
     "top50_overlap_previous": 1.0
   },
-  "mode": "hourly",
+  "mode": "daily",
   "model_semver": "5.2.0",
   "model_version": 5,
   "passed": true,
@@ -50,6 +50,7 @@
     "top50_overlap_warn_below": 0.5
   },
   "warnings": [
-    "extraction success rate is degraded at 88.9%"
+    "extraction success rate is degraded at 81.0%",
+    "tolerated layout variance on 7 crawl targets with recipe extraction preserved"
   ]
 }
