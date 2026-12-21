@@ -2,11 +2,11 @@
   "authority": {
     "authoritative": false,
     "authority_contract_version": 2,
-    "catalog_sync_generated_at": "2026-12-20T16:41:24.817352+00:00",
-    "invalidated_at": "2026-12-20T17:08:10.910043+00:00",
+    "catalog_sync_generated_at": null,
+    "invalidated_at": "2026-12-21T19:53:55.876906+00:00",
     "last_ranking_generated_at": "2026-12-16T04:16:57.563585+00:00",
     "reason": "source_or_catalog_generation_advanced",
-    "source_expansion_generated_at": "2026-12-20T16:22:27.115962+00:00",
+    "source_expansion_generated_at": "2026-12-21T19:52:21.864675+00:00",
     "status": "refresh_required",
     "vertical": "slow_cooker"
   },
